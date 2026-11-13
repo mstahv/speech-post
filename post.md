@@ -30,7 +30,8 @@ today, what each option costs, and where we think it is heading. There are three
 not competitors so much as layers. We built a small demo application that does all three to the
 same screen, a field-service work order, and the screenshots and code below come from it.
 
-<!-- screenshot: the demo's welcome page or the realtime view mid-conversation -->
+![The demo's work order being filled in by voice: the realtime model has set the customer, the address, the description and the priority, and is answering.](screenshots/realtime-conversation.png)
+*The same work order, filled in by talking to it. We'll get to how.*
 
 ## 1. Let the operating system do it
 
@@ -51,7 +52,11 @@ goes into the focused field, so the tab order matters. Vaadin's components get t
 the box, with proper labels, accessible names, and keyboard handling, which is the main reason to
 mention it: if your app is accessible to a screen reader, it is already voice-controllable.
 
-<!-- screenshot: macOS Voice Control "Show numbers" over the demo form -->
+![The work order form with no speech code at all: labelled fields and a button that says what it does, which is all the operating system's voice control needs.](screenshots/os-dictation.png)
+*No speech code. Labels are the whole integration.* <!-- replace with a macOS Voice Control
+"Show numbers" capture over this form, taken on a Mac -->
+
+
 
 What the operating system can't do is *understand*. It types the words and clicks the names. It
 doesn't know that "the Borealis job" means the Customer field, that "Friday" is a date, or that
@@ -139,7 +144,8 @@ recognition.setServerFallback((audio, contentType) ->
 
 That covers every browser, and the application, not the browser vendor, chooses the speech service.
 
-<!-- screenshot: the demo's Web Speech page while dictating, "Hearing you…" -->
+![Dictating into the problem description: the words appear in the field while the user speaks, the button reads Stop dictation, and a status says Hearing you.](screenshots/web-speech-dictating.png)
+*`DictationButton` mid-sentence. The words land in the field as they come; the server sees only the final text.*
 
 The add-on deliberately uses nothing but Flow's public API (`executeJs`, element events, a
 `DownloadHandler` for its one small script), so there is no npm dependency and no frontend bundle
@@ -182,7 +188,8 @@ customer, the description, the priority and the date in about ten seconds, and l
 button alone. (In draiv's own prototype this is one property, `draiv.ai.voice-input=true`, but the
 hand-wired version shows there is no magic.)
 
-<!-- screenshot: check-agent-filled.png, the form after the spoken goal -->
+![After the spoken request: customer Borealis Dairy, description, priority Urgent and next Friday's date are filled in; the request is still visible in the goal bar's prompt field.](screenshots/web-speech-agent.png)
+*The spoken sentence, visible in the prompt, and what the agent did with it. Save was left for the user.*
 
 This is the mixed mode in its simplest form. Nothing about it is voice-specific on the agent side:
 the spoken sentence is just a typed one, visible in the field, logged like any other, and the user
@@ -224,7 +231,8 @@ data channel for `function_call` events, call `$server.callTool` for each, post 
 and ask the model to continue. The tools are the same `inspect`/`apply`/`navigate` the text agent
 uses, so the model sees the same form and sets the same fields. <!-- the demo's RealtimeVoiceButton -->
 
-<!-- screenshot: the realtime page mid-conversation, form half filled, transcript lines -->
+(The first screenshot in this post is this page: the "You:" line under the form is what the model
+heard, shown after the fact; the fields were set by its tool calls.)
 
 And it feels different. You say "Cityline, lobby doors won't lock, today", the fields fill while
 the model says "Done, priority?", you say "high", and it is. The back-and-forth is what text input

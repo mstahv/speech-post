@@ -30,6 +30,21 @@
 - Typing vs speaking speed: ~40 wpm typing vs ~150 wpm speech is the commonly quoted figure;
   find a citable source or soften.
 
+## Screenshots in the post
+
+All taken in headless Chromium against the running demo, 2x, Aura "Sunset Glass":
+
+- `os-dictation.png`: the page as is. Replace with a real macOS Voice Control capture.
+- `web-speech-dictating.png`: a scripted fake `SpeechRecognition` dictating; the add-on's live
+  target and phase listener are real.
+- `web-speech-agent.png`: the fake speech delivered the request, and draiv's text agent (gpt-5)
+  really filled the form.
+- `realtime-conversation.png`: **partly staged.** The form was filled through the real tool relay
+  (`callTool('inspect')` then `callTool('apply_many')` on the button's `$server`), but the
+  conversation state ("Hang up", "Answering…") and the "You:" transcript line were injected with
+  `voiceState`/`heard`, since headless Chromium has no microphone. Retake with a real conversation
+  before publishing.
+
 ## Open questions for the post
 
 - Who signs it? (Matti, Marc, or both.)

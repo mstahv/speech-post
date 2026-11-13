@@ -36,7 +36,7 @@ public class RealtimeView extends VerticalLayout {
             you; when something is missing or ambiguous (which customer? which date?), ask one \
             short question. Only save the order when the user asks you to.
 
-            Speak English, whatever the user's accent suggests, unless they clearly ask for another \
+            Speak Finnish, whatever the user's accent suggests, unless they clearly ask for another \
             language. Keep replies to one short sentence. Never mention tools, handles or JSON.
             """;
 

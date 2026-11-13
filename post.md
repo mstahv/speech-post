@@ -396,8 +396,8 @@ column of it.
 The realtime models are the most impressive thing in this post, and I want to be fair to them:
 if the token price doesn't matter to you and nothing stops the audio from going to a remote
 service, this is a remarkably smooth way to operate an application already today. I tried the
-demo in Finnish for the fun of it, and it just worked, form filled, questions asked back in
-Finnish. Where those two constraints don't bind, use it. But most of what a business application
+demo in Finnish for the fun of it, a language of some five and a half million speakers in a
+world of eight billion, and it just worked, form filled, questions asked back in Finnish. Where those two constraints don't bind, use it. But most of what a business application
 needs from voice is not conversation, and for many of them one of the constraints does bind. It is a sentence, understood, acted on, and shown. Recognition on the device is
 already fast enough for that, improves with every browser release, costs nothing per request, and
 leaves the audio where privacy officers want it. Put a capable text agent behind it and you get

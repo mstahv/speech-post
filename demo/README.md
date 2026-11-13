@@ -14,14 +14,19 @@ OPENAI_API_KEY=… mvn spring-boot:run        # http://localhost:8087/
 ```
 
 Without `OPENAI_API_KEY` the app runs, and pages 1 and 2 work (dictation, read aloud, on-device
-check). The goal bar on page 2, the Firefox fallback and page 3 need the key.
+check). The goal bar on page 2 and page 3 need the key.
+
+Browser support: speech recognition works in Chrome, Edge, Safari and Firefox 160+ (page 2 says
+so when it doesn't). On-device recognition: Chrome/Edge 139+ and Firefox 160+, not Safari. The
+add-on can record and let the server transcribe for a browser without the API; this demo leaves
+that out to keep the code small.
 
 ## Pages
 
 | Route | What to try | Code |
 |---|---|---|
 | `/os` | Focus a field, start the OS dictation (macOS 🎤 key, Windows Win+H), talk. Turn on Voice Control / Voice Access and say "Click Save work order". | `OsDictationView` — no speech code. |
-| `/web-speech` | *Dictate* into the description; hold the mic in the address field; *Read aloud*; switch the engine to "on this device, else our own server" and press "Can this device do it offline?". In Firefox the recording goes to the server (needs the key). Hold *Hold to command* (or F8 anywhere) and say "priority urgent and customer Borealis and book it for Friday": no field, the transcript goes to `VoiceCommands` on the server. With the key: say a work order into the goal bar and watch the agent fill the form; without it the bar is disabled and says why. | `WebSpeechView`, `DictationButton`, `ReadAloudButton`, `VoiceCommandBar` + `VoiceCommands`, `SpokenGoalBar` |
+| `/web-speech` | *Dictate* into the description; hold the mic in the address field; *Read aloud*; switch the engine to "on this device only" and press "Can this device do it offline?". Hold *Hold to command* (or F8 anywhere) and say "priority urgent and customer Borealis and book it for Friday": no field, the transcript goes to `VoiceCommands` on the server. With the key: say a work order into the goal bar and watch the agent fill the form; without it the bar is disabled and says why. | `WebSpeechView`, `DictationButton`, `ReadAloudButton`, `VoiceCommandBar` + `VoiceCommands`, `SpokenGoalBar` |
 | `/realtime` | *Talk*, then describe a job. Leave something out and the model asks. "Save it" presses the button. | `RealtimeView`, `realtime/RealtimeVoiceButton` (WebRTC + tool relay), `realtime/RealtimeSessions` (session minting, draiv tools) |
 
 ## Screenshots wanted for the post

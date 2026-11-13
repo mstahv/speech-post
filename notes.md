@@ -22,8 +22,12 @@
   `on-device-speech-recognition` Permissions-Policy. No official release note found.
 - Safari: `webkitSpeechRecognition` since 14.1 / iOS 14.5; addpipe's SpeechAnalyzer article
   (2026-08-17) found it still goes to Apple's servers on macOS 26 and fails offline.
-- Firefox: behind a flag, on-device implementation in progress (Mozilla dev-platform "Intent to
-  prototype and ship Web Speech: SpeechRecognition (on device)"; Nov 2025 Google/Mozilla deck).
+- Firefox: **shipped in Firefox 160 (160.0 released 2026-11-10)** with `processLocally`,
+  `available()` and `install()` from the start; `phrases` accepted but without effect; Firefox
+  for Android still none (bugzil.la/1244242). Source: MDN browser-compat-data
+  `api/SpeechRecognition.json` on main, 2026-11-13; release date from whattrainisitnow.com.
+  Chrome: unprefixed `SpeechRecognition` + on-device 139, `phrases` 142. Safari: prefixed since
+  14.1, no on-device members. caniuse.com was still showing Firefox as unsupported.
 - Realtime pricing (third-party summaries, verify on openai.com): gpt-realtime-2.1 audio $32 in /
   $64 out per 1M tokens; mini $10 / $20; roughly $0.15–0.20 per balanced minute; WebRTC session
   creation bills 15 s. Older `gpt-realtime` is what the demo uses by default.
@@ -81,7 +85,12 @@ Found after `014840d`, while adding the voice command bar:
   `SpeechRecognition` (global, not only when the button has focus) would make push-to-talk from
   the keyboard a one-liner.
 
-Still open after `014840d`: only the two above. The memo-2 items the demo did not touch
+- The README and javadoc say "Firefox has no speech recognition". Since Firefox 160
+  (2026-11-10) it has, on-device included, so the "Browser support" section and the server-fallback
+  motivation ("Firefox has no SpeechRecognition") want rewording before 3.0.0: the fallback is for
+  Firefox for Android, locked-down Chromium builds, and the "never the vendor's cloud" policy.
+
+Still open after `014840d`: the three above. The memo-2 items the demo did not touch
 (tap-or-hold trigger, which engine actually ran, a `TRANSCRIBING` phase, transcription failure
 messages, duration limits) remain as listed in `voice-engine-3-memo-2.md`.
 

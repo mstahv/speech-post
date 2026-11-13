@@ -13,7 +13,6 @@ import org.vaadin.webspeech.RecognitionEngine;
 import org.vaadin.webspeech.RecognitionErrorCode;
 import org.vaadin.webspeech.RecognitionOptions;
 import org.vaadin.webspeech.SpeechRecognition;
-import org.vaadin.webspeech.SpeechToText;
 import org.vaadin.webspeech.TriggerMode;
 
 import java.util.Locale;
@@ -77,10 +76,6 @@ public class VoiceCommandBar extends HorizontalLayout {
     /** Where the audio goes, decided by the application. */
     public void setEngine(RecognitionEngine engine) {
         recognition.setOptions(recognition.getOptions().toBuilder().engine(engine).build());
-    }
-
-    public void setServerFallback(SpeechToText transcriber) {
-        recognition.setServerFallback(transcriber);
     }
 
     @Override

@@ -93,8 +93,9 @@ This is the question to ask about every speech feature, and the browser's answer
   stable with processLocally; per chrome-ai-dev-preview-discuss, not an official release note -->
 - Safari's `webkitSpeechRecognition` still goes to Apple's servers, even on macOS 26 where
   Apple's own apps use the new on-device SpeechAnalyzer. <!-- verify: addpipe test, Aug 2026 -->
-- Firefox has no `SpeechRecognition` at all; Mozilla has it behind a flag with on-device
-  recognition in the works. <!-- verify: still unshipped as of publishing -->
+- Firefox was the holdout for a decade, and shipped it in Firefox 160 this month, on the device
+  from day one: `processLocally`, `available()` and `install()` are all there. <!-- verify: BCD
+  says 160 for all four; 160.0 released 2026-11-10; Firefox for Android still none -->
 
 Speech synthesis is simpler: it works everywhere, and the voices are whatever the OS provides.
 Some are local, some are not; the API tells you which.
@@ -126,31 +127,19 @@ Where the audio goes is one option, and it is the one we expect every serious ap
 
 ```java
 RecognitionOptions.builder()
-        .engine(RecognitionEngine.ON_DEVICE_OR_SERVER)
+        .engine(RecognitionEngine.PREFER_ON_DEVICE)
         .lang(Locale.of("fi", "FI"))
         .phrases(List.of("Borealis Dairy", "Cityline Properties"))  // bias towards your vocabulary
         .build();
 ```
 
-The engines are the policy, spelled out: `PREFER_ON_DEVICE` uses the device when the language
-pack is installed, downloads it for next time when it isn't, and uses the browser's default (the
-vendor's cloud) meanwhile. `ON_DEVICE_ONLY` never sends audio anywhere and fails without the pack.
-`ON_DEVICE_OR_SERVER` is the one we expect most business applications to pick: on the device when
-possible, otherwise *your* server, never the vendor's cloud. For that, and for the browsers that
-can't recognize at all, the session records instead and hands the audio to a transcriber you
-provide, with Spring AI, OpenAI, Azure or a local Whisper:
-
-```java
-recognition.setServerFallback(recording -> transcriptionModel.transcribe(
-        new InputStreamResource(recording.audio()) {
-            @Override
-            public String getFilename() {
-                return recording.fileName();   // OpenAI tells the format from the name
-            }
-        }));
-```
-
-That covers every browser, and the application, not the browser vendor, chooses the speech service.
+The engine is the policy, spelled out. `PREFER_ON_DEVICE` uses the device when the language pack
+is installed, downloads it for next time when it isn't, and uses the browser's default (the
+vendor's cloud) meanwhile. `ON_DEVICE_ONLY` never sends audio anywhere, and fails without the
+pack. And if the audio must stay out of the vendor's cloud but the feature still has to work
+everywhere, `ON_DEVICE_OR_SERVER` records instead and hands the audio to a transcriber you plug in
+(Spring AI, Azure, a local Whisper), which also covers whatever browser still lacks the API. The
+demo leaves that last one out; in Chrome, Edge, Safari and Firefox the browser does the work.
 
 ### What that buys you over the operating system
 
@@ -164,9 +153,9 @@ replacement for the keyboard:
   address, let go. The field had a value before; now it has the spoken one; Escape puts the old
   one back. The OS can't do "replace this one field while I hold a key".
 - **The application decides the policy, per field and per situation.** Which language (the
-  customer's, not the UI's), whether the audio may leave the device, which service transcribes it
-  on the server. A form with a free-text field in Finnish and a product-code field that must stay
-  on-site can have two different sessions.
+  customer's, not the UI's), and whether the audio may leave the device. A form with a free-text
+  field in Finnish and a product-code field that must stay on-site can have two different
+  sessions.
 - **The recognizer knows your vocabulary.** `phrases(...)` biases recognition towards the words
   on the screen: customer names, product codes, the column names of a grid. "Borealis Dairy" is
   not a word the cloud model has heard often; your application can tell it to expect it.
@@ -301,9 +290,9 @@ It also costs more, in every sense:
 | | OS dictation & voice control | Web Speech API | Realtime conversation |
 |---|---|---|---|
 | Code in your app | None (good labels) | A component or a few lines of Java | ~120 lines of browser code plus two server callbacks |
-| Where the audio goes | The device (mostly) | Browser vendor's cloud, or the device in Chrome/Edge; your server as fallback | OpenAI |
+| Where the audio goes | The device (mostly) | Browser vendor's cloud, or the device in Chrome/Edge, or your own transcriber | OpenAI |
 | Works offline | Yes | On-device mode only | No |
-| Browsers | All | Chrome, Edge, Safari; Firefox via the server fallback | Any with WebRTC |
+| Browsers | All | Chrome, Edge, Safari, Firefox 160+ | Any with WebRTC |
 | Latency to first word on screen | Instant | Instant (words appear while speaking) | 1–2 s to connect, then quick turns |
 | Understands intent | No | Only with an agent behind it | Yes, natively |
 | Can ask back | No | No (one request at a time) | Yes |
@@ -327,16 +316,18 @@ edit and test. The one thing you lose, the model asking back, is worth a lot les
 already shows what happened and lets you fix it with a click.
 
 The trajectory of the browser API points the same way: on-device recognition shipped in Chrome,
-Firefox is building its own around a local model, and the specification work now includes offline
-recognition and contextual biasing. <!-- verify: WebAudio/web-speech-api PRs 157/159 --> The gap
-between "the browser does it" and "the cloud does it" is closing from the browser's side.
+Firefox arrived this month with on-device recognition built in, and the specification work
+now includes offline recognition and contextual biasing. <!-- verify: WebAudio/web-speech-api PRs
+157/159 --> The gap between "the browser does it" and "the cloud does it" is closing from the
+browser's side.
 
 So, for a new Vaadin application in 2026:
 
 1. **Make it accessible.** Labels on everything. The operating system's voice control is then
    yours for free, and so is a large part of what an agent needs to operate the UI.
 2. **Add dictation where sentences are typed.** A `DictationButton` on the long text fields,
-   `ON_DEVICE_OR_SERVER` with a Spring AI transcriber behind it. This is an afternoon.
+   `PREFER_ON_DEVICE`, or `ON_DEVICE_ONLY` where the audio must not leave the building. This is
+   an afternoon.
 3. **Put an agent behind the sentence** where the sentence is a request, not content. That is
    where draiv is heading, and why both prototypes in it, dictation and realtime, share one
    microphone and one set of tools.

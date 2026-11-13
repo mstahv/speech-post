@@ -16,14 +16,11 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.core.io.InputStreamResource;
 import org.vaadin.webspeech.RecognitionEngine;
 import org.vaadin.webspeech.SpeechRecognition;
 import org.vaadin.webspeech.SpeechSupport;
 import org.vaadin.webspeech.SpeechSynthesis;
-import org.vaadin.webspeech.SpeechToText;
 import org.vaadin.webspeech.TriggerMode;
 import org.vaadin.webspeech.ui.DictationButton;
 import org.vaadin.webspeech.ui.LanguageSelect;
@@ -46,7 +43,8 @@ public class WebSpeechView extends VerticalLayout {
     private final LanguageSelect language = new LanguageSelect();
     private final VoiceSelect voice = new VoiceSelect();
     private final Select<RecognitionEngine> engine = new Select<>("Recognize speech",
-            e -> applyEngine(), RecognitionEngine.values());
+            e -> applyEngine(), RecognitionEngine.ANY, RecognitionEngine.PREFER_ON_DEVICE,
+            RecognitionEngine.ON_DEVICE_ONLY);
     private final Span status = new Span();
 
     private final DictationButton dictateProblem = new DictationButton(form.getProblem());
@@ -61,8 +59,7 @@ public class WebSpeechView extends VerticalLayout {
     private final ReadAloudButton readAloud = new ReadAloudButton(form::summary);
     private final VoiceCommandBar commands = new VoiceCommandBar(form);
 
-    public WebSpeechView(ObjectProvider<UiAssistant> assistant,
-            ObjectProvider<TranscriptionModel> transcription) {
+    public WebSpeechView(ObjectProvider<UiAssistant> assistant) {
         setMaxWidth("60em");
         add(new H2("2. The browser does it: the Web Speech API"));
         add(new Paragraph("The browser turns speech into text and text into speech; the "
@@ -73,12 +70,12 @@ public class WebSpeechView extends VerticalLayout {
             case ANY -> "wherever the browser does it (default)";
             case PREFER_ON_DEVICE -> "on this device when possible, else the browser's cloud";
             case ON_DEVICE_ONLY -> "on this device only";
-            case ON_DEVICE_OR_SERVER -> "on this device, else our own server";
-            case SERVER -> "always our own server";
+            // ON_DEVICE_OR_SERVER and SERVER need a server-side transcriber; not in this demo
+            default -> e.name();
         });
         engine.setValue(RecognitionEngine.ANY);
         engine.setHelperText("Chrome and Edge can recognize on the device once a language pack "
-                + "is installed. \"Our own server\" records and transcribes with Spring AI.");
+                + "is installed.");
 
         form.getSite().setSuffixComponent(dictateSite);
         add(new HorizontalLayout(language, voice, engine) {{ setWrap(true); }});
@@ -109,21 +106,6 @@ public class WebSpeechView extends VerticalLayout {
         // iOS Safari only speaks later if speech was first started inside a user gesture.
         SpeechSynthesis.prime(readAloud);
 
-        // Firefox has no SpeechRecognition, and the SERVER engines never use the browser's:
-        // the browser records, and Spring AI transcribes on the server.
-        TranscriptionModel model = transcription.getIfAvailable();
-        if (model != null) {
-            SpeechToText fallback = recording -> model.transcribe(
-                    new InputStreamResource(recording.audio()) {
-                        @Override
-                        public String getFilename() {
-                            return recording.fileName(); // OpenAI needs the format in the name
-                        }
-                    });
-            dictateProblem.getRecognition().setServerFallback(fallback);
-            dictateSite.getRecognition().setServerFallback(fallback);
-            commands.setServerFallback(fallback);
-        }
         for (DictationButton button : List.of(dictateProblem, dictateSite)) {
             button.getRecognition().addPhaseListener(phase -> status.setText(switch (phase) {
                 case SPEECH_START -> "Hearing you…";
@@ -161,9 +143,12 @@ public class WebSpeechView extends VerticalLayout {
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
         SpeechRecognition.whenSupportKnown(attachEvent.getUI(), support -> {
-            if (support == SpeechSupport.UNSUPPORTED
-                    && dictateProblem.getRecognition().getServerFallback() == null) {
-                status.setText("This browser has no speech recognition, and no server fallback is configured.");
+            // Chrome, Edge, Safari and Firefox (160+) recognize speech. For a browser that does
+            // not, the add-on can record and let the server transcribe; this demo keeps to the
+            // browser.
+            if (support == SpeechSupport.UNSUPPORTED) {
+                status.setText("This browser has no speech recognition. "
+                        + "Chrome, Edge, Safari and Firefox 160 or newer do.");
             }
         });
     }

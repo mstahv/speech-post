@@ -210,10 +210,5 @@ public class WebSpeechView extends VerticalLayout {
                 }
             });
         }
-
-        /** The bar is a Composite without HasEnabled; disabling the layout disables the parts. */
-        void setEnabled(boolean enabled) {
-            getContent().setEnabled(enabled);
-        }
     }
 }

@@ -73,9 +73,9 @@ The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actua
 
 ### draiv (PR #86 dictation, PR #87 realtime)
 
-- `AiGoalBar` is a `Composite` without `HasEnabled`, so an application cannot disable it (e.g.
-  while the key is missing) without subclassing for `getContent().setEnabled(false)`. The demo
-  does that; `AiGoalBar implements HasEnabled` would be the fix.
+- Launchers without `HasEnabled`: PR #119 (draft) makes `AbstractAssistLauncher` implement it;
+  the demo now calls `bar.setEnabled(false)` directly and needs a draiv-ai built from that branch
+  (or main once merged).
 
 - Verified in the demo against the real OpenAI API (issue #85 noted neither prototype had been):
   the hand-wired dictation → `AiGoalBar` path fills the work order in ~10 s with gpt-5 at minimal

@@ -356,7 +356,9 @@ So, for a new Vaadin application in 2026:
 
 The demo application behind the screenshots is at <!-- link once deployed -->, with the source
 <!-- link -->. It needs an OpenAI key for the two agent parts; dictation and read-aloud work
-without one. The WebSpeech add-on 3.0 is in the Directory <!-- verify at publish: link -->, and
-draiv is an open experiment at
-[github.com/vaadin/draiv-experiment](https://github.com/vaadin/draiv-experiment). If you are
-building something voice-shaped on Vaadin, I would like to hear what you are running into.
+without one. The WebSpeech add-on 3.0 is in the Directory <!-- verify at publish: link -->.
+draiv is not public yet; the demo pulls its experimental snapshot jars from Vaadin's pre-release
+repository, so the source runs as is. If the agent parts caught your interest, the
+[earlier draiv post](https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai)
+has a form to sign up as an early adopter. If you are building something voice-shaped on Vaadin,
+I would like to hear what you are running into.

@@ -194,9 +194,9 @@ public class WebSpeechView extends VerticalLayout {
     }
 
     /**
-     * draiv's goal bar with the add-on's microphone in its prompt field. The microphone listens
-     * until tapped again, so a pause mid-sentence changes nothing; the request runs when the
-     * dictation really ends, or earlier on Enter or the button, which also stops the listening.
+     * draiv's goal bar with the add-on's microphone in its prompt field. A tap listens until the
+     * next tap, a longer press is push-to-talk; a pause mid-sentence changes nothing. The request
+     * runs when the dictation ends, or on Enter or the button, which finish it first.
      */
     static class SpokenGoalBar extends AiGoalBar {
 
@@ -225,6 +225,9 @@ public class WebSpeechView extends VerticalLayout {
             setPlaceholder("Say or type what the work order is about");
             setClearPromptOnSuccess(false);
             getPromptField().setSuffixComponent(mic);
+            // Fill in while still listening: the add-on finishes the session first, so the
+            // server has the text; Enter in the field does the same by itself.
+            mic.getRecognition().finishBefore(button());
             SpeechEventLog.report("Agent request", mic.getRecognition());
             // The prompt already has its final value when the end listener runs.
             mic.getRecognition().addEndListener(text -> {
@@ -254,51 +257,6 @@ public class WebSpeechView extends VerticalLayout {
         protected void onBusyChanged(boolean busy) {
             super.onBusyChanged(busy);
             running = busy;
-        }
-
-        /**
-         * Enter or the button while still listening means "that's all": the dictated text is
-         * only in the browser until the session ends, so the browser finishes the session first
-         * (a tap on the microphone), and the end listener above runs the request.
-         */
-        @Override
-        protected void onAttach(com.vaadin.flow.component.AttachEvent attachEvent) {
-            super.onAttach(attachEvent);
-            getElement().executeJs("""
-                    const prompt = $0, mic = $1, button = $2;
-                    const listening = () => /Listening/.test(mic.getAttribute('aria-label') || mic.textContent || '');
-                    // Tap or hold on the microphone (the add-on binds a plain toggle): listening
-                    // starts on the press; a short tap leaves it on until the next tap, a longer
-                    // press is push-to-talk and stops on release. The press does the toggling, so
-                    // the browser's own click after the release is swallowed.
-                    let pressedAt = 0, synthetic = false, swallowUntil = 0;
-                    const toggle = () => { synthetic = true; try { mic.click(); } finally { synthetic = false; } };
-                    mic.addEventListener('pointerdown', (e) => {
-                      if (e.button !== 0 || listening() || mic.hasAttribute('disabled')) { pressedAt = 0; return; }
-                      pressedAt = Date.now();
-                      try { mic.setPointerCapture(e.pointerId); } catch (ignored) { }
-                      toggle();
-                    });
-                    mic.addEventListener('pointerup', () => {
-                      if (!pressedAt) { return; }
-                      if (Date.now() - pressedAt > 400) { toggle(); }   // held: push-to-talk ends here
-                      pressedAt = 0;
-                      swallowUntil = Date.now() + 300;   // only the click that follows this release
-                    });
-                    mic.parentElement.addEventListener('click', (e) => {
-                      if (mic.contains(e.target) && !synthetic && Date.now() < swallowUntil) {
-                        swallowUntil = 0;
-                        e.stopPropagation();
-                      }
-                    }, true);
-                    prompt.addEventListener('keydown', (e) => {
-                      if (e.key === 'Enter' && listening()) { e.stopPropagation(); e.preventDefault(); mic.click(); }
-                    });
-                    button.parentElement.addEventListener('click', (e) => {
-                      // the click lands on the button's icon or text as often as on the button
-                      if (button.contains(e.target) && listening()) { e.stopPropagation(); mic.click(); }
-                    }, true);
-                    """, getPromptField().getElement(), mic.getElement(), button().getElement());
         }
     }
 }

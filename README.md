@@ -19,6 +19,6 @@ Dependencies come from Maven repositories (the add-on from Central, draiv's snap
 Vaadin's pre-release repository), so `mvn spring-boot:run` in `demo/` is all it takes. A local
 draiv build can be used instead by installing it into `~/.m2` first (see the draiv repository).
 
-- `OPENAI_API_KEY` for the AI parts (the text agent behind the goal bar, the server-side
-  transcription fallback for Firefox, and the realtime conversation). Without it the app
-  runs, and the dictation and read-aloud parts work; the AI parts are hidden or disabled.
+`OPENAI_API_KEY` is needed for the AI parts (the text agent behind the goal bar and the realtime
+conversation). Without it the app runs, and the dictation and read-aloud parts work; the AI parts
+are disabled, with the reason shown.

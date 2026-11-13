@@ -1,0 +1,288 @@
+# Talking to your Vaadin app: three ways to add speech, and which one wins
+
+<!-- Draft 1, 2026-11-13. Target: vaadin.com/blog. ~2,300 words. Code is from the demo app in
+     demo/. Lines marked "verify" carry a claim to check before publishing. -->
+
+For a long time, talking to software was something you did on a phone, in a car, or because you
+had to. Dictation was a feature for people who couldn't type, voice control a feature for people who
+couldn't use a mouse, and the rest of us tolerated the occasional "Hey Siri" misfire.
+
+That is changing, and the change is not coming from the speech side. It is coming from the
+language-model side. Once an application has an agent behind it that understands *"book the
+Borealis job for Friday and mark it urgent"*, typing that sentence into a text field starts to feel
+like the slow way. Speech is simply the fastest way to get a sentence out of a human, at roughly
+150 words a minute against 40 for a good typist, and sentences are now something applications can
+act on.
+
+We think two things follow for business applications, the kind most Vaadin developers build:
+
+1. **Voice input will spread beyond accessibility.** Not as a replacement for the GUI, but as a
+   second way in. People will keep clicking and typing where that is precise and quick, and talk
+   where a sentence beats five clicks, or where their hands and eyes are elsewhere: a technician
+   under a machine, a nurse between patients, a warehouse worker with a scanner in one hand.
+2. **The winning pattern is mixed.** The screen stays the source of truth. You say what you want,
+   you *see* what happened, and you correct it with the mouse if the model got it wrong. A voice
+   assistant that hides the GUI behind a chat transcript throws away the best feedback channel we
+   have.
+
+This post is about the plumbing for that: how to get speech into and out of a Vaadin application
+today, what each option costs, and where we think it is heading. There are three ways, and they are
+not competitors so much as layers. We built a small demo application that does all three to the
+same screen, a field-service work order, and the screenshots and code below come from it.
+
+<!-- screenshot: the demo's welcome page or the realtime view mid-conversation -->
+
+## 1. Let the operating system do it
+
+The first option costs nothing, and most developers forget it exists. Every desktop and mobile
+operating system has dictation built in, and every one of them has voice control on top of it:
+
+- **macOS**: press the microphone key (or `fn` twice) and talk into whatever field has focus.
+  Dictation runs on the device for most languages. *Voice Control* (System Settings →
+  Accessibility) goes further: "Click Save work order", "Show numbers", "Scroll down".
+- **Windows 11**: `Win + H` for voice typing; *Voice Access* for clicking by name or number.
+- **iOS and Android**: the microphone key on the keyboard, and Voice Control / Voice Access for
+  navigation.
+
+None of this needs a line of code in your application. It needs something cheaper and rarer:
+**semantics**. Voice Control clicks a button by its visible label, so a button that says "Save
+work order" works and an icon-only button doesn't (until the user says "show numbers"). Dictation
+goes into the focused field, so the tab order matters. Vaadin's components get this right out of
+the box, with proper labels, accessible names, and keyboard handling, which is the main reason to
+mention it: if your app is accessible to a screen reader, it is already voice-controllable.
+
+<!-- screenshot: macOS Voice Control "Show numbers" over the demo form -->
+
+What the operating system can't do is *understand*. It types the words and clicks the names. It
+doesn't know that "the Borealis job" means the Customer field, that "Friday" is a date, or that
+"urgent" is a priority. It is also a per-user setup: you can't put a microphone button into your UI
+and have it work for everyone.
+
+For a lot of data-entry work that is still the right answer. If what you need is dictation into a
+notes field, you may be done here. Recommend the system feature to your users, make sure your
+labels are good, and move on.
+
+## 2. Let the browser do it: the Web Speech API
+
+The next layer is the [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API):
+`SpeechRecognition` for speech to text and `SpeechSynthesis` for text to speech, both available
+from JavaScript, and both now reachable from Java in a Vaadin app without touching JavaScript.
+
+Readers with a long memory will remember that this blog has been here before. Sami Ekblad wrote
+about [adding speech recognition to Vaadin apps](https://vaadin.com/blog/adding-speech-recognition-to-vaadin-apps)
+and about [always-listening wake words](https://vaadin.com/blog/always-listening-voice-commands-for-vaadin-web-applications)
+in 2023, and Manolo Carrasco's *Voice Engine* add-on has wrapped the browser API for years. Those
+posts hold up; what has changed since is where the recognition runs, and what you can do with the
+text afterwards.
+
+### Where the audio goes
+
+This is the question to ask about every speech feature, and the browser's answer has been changing:
+
+- By default, Chrome sends your audio to Google, Edge to Microsoft, and Safari to Apple. Fine for a
+  demo, a problem for a hospital.
+- Since Chrome 139 (and Edge on the same engine) a page can ask for **on-device recognition**
+  with `processLocally = true`, check whether a language pack is installed with
+  `SpeechRecognition.available()`, and trigger the download with `install()`. The audio never
+  leaves the machine, it works offline, and it is fast. <!-- verify: Chrome 139 as the first
+  stable with processLocally; per chrome-ai-dev-preview-discuss, not an official release note -->
+- Safari's `webkitSpeechRecognition` still goes to Apple's servers, even on macOS 26 where
+  Apple's own apps use the new on-device SpeechAnalyzer. <!-- verify: addpipe test, Aug 2026 -->
+- Firefox has no `SpeechRecognition` at all; Mozilla has it behind a flag with on-device
+  recognition in the works. <!-- verify: still unshipped as of publishing -->
+
+Speech synthesis is simpler: it works everywhere, and the voices are whatever the OS provides.
+Some are local, some are not; the API tells you which.
+
+### From Java
+
+The [WebSpeech add-on](https://github.com/parttio/addon-voice-engine/tree/voice-engine-3.0) (the
+3.0 rewrite of Voice Engine, by the Parttio collective) gives this a typed Java API that mirrors
+the browser's, plus ready-made components. The common case is one line:
+
+```java
+TextArea problem = new TextArea("Problem description");
+add(problem, new DictationButton(problem), new ReadAloudButton(problem));
+```
+
+The button starts listening in the click itself, with no server round trip, and writes the words
+into the field *while the user speaks*; only the final text goes to the server. Push-to-talk inside
+a field's suffix is a few setters more:
+
+```java
+site.setSuffixComponent(new DictationButton(site) {{
+    setTriggerMode(TriggerMode.HOLD);   // listens while held, Escape cancels
+    setAppend(false);                   // the spoken address replaces the value
+    setIconOnly(true);
+}});
+```
+
+Where the audio goes is one option, and it is the one we expect every serious application to set:
+
+```java
+RecognitionOptions.builder()
+        .engine(RecognitionEngine.PREFER_ON_DEVICE)   // or ON_DEVICE_ONLY
+        .lang(Locale.of("fi", "FI"))
+        .phrases(List.of("Borealis Dairy", "Cityline Properties"))  // bias towards your vocabulary
+        .build();
+```
+
+`PREFER_ON_DEVICE` uses the device when the language pack is installed, downloads it for next
+time when it isn't, and uses the browser's default meanwhile. `ON_DEVICE_ONLY` never sends audio
+anywhere. And for the browsers that can't recognize at all, the session can record instead and let
+*your* server transcribe, with Spring AI, OpenAI, Azure or a local Whisper:
+
+```java
+recognition.setServerFallback((audio, contentType) ->
+        transcriptionModel.transcribe(new InputStreamResource(audio)));
+```
+
+That covers every browser, and the application, not the browser vendor, chooses the speech service.
+
+<!-- screenshot: the demo's Web Speech page while dictating, "Hearing you…" -->
+
+The add-on deliberately uses nothing but Flow's public API (`executeJs`, element events, a
+`DownloadHandler` for its one small script), so there is no npm dependency and no frontend bundle
+rebuild. It is built the way the browser-API wrappers recently added to Flow itself are built, in
+the hope of eventually becoming one.
+
+### Text is where it gets interesting
+
+Everything so far produces text, and until recently that was the end of the story: the 2023 posts
+matched the text against a list of commands. "Show notification", "go to tasks". It works for a
+handful of verbs and falls apart on the sentence a human actually says.
+
+What changed is that the text can now go to a language model that *operates the UI*. In the demo,
+the same `DictationButton` sits in the prompt field of a goal bar from
+[draiv](https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai), our
+experiment in letting agents drive Vaadin apps through their server-side component tree. When the
+user stops talking, the sentence runs as a goal: the agent inspects the form, fills in the fields
+it can, and leaves the rest alone.
+
+```java
+AiGoalBar bar = new AiGoalBar(assistant, "Fill in",
+        "Fill in the work order on screen from this description: \"%s\". "
+      + "Set only the fields it gives a value for; do not save.");
+DictationButton mic = new DictationButton(bar.getPromptField());
+bar.getPromptField().setSuffixComponent(mic);
+mic.getRecognition().addEndListener(text -> bar.run());
+```
+
+This is the mixed mode in its simplest form. Nothing about it is voice-specific on the agent side:
+the spoken sentence is just a typed one, visible in the field, logged like any other, and the user
+can edit it before it runs or after. The microphone is an input method, and that is its strength.
+It is also its limit: the agent can't ask back. "Which Friday?" has to become a notification, and
+the answer a new request.
+
+## 3. Talk *with* it: realtime conversation
+
+The third layer gives up text in the middle. OpenAI's `gpt-realtime` (and its successors) is a
+speech-to-speech model: audio in, audio out, with tool calls in between, over a WebRTC connection
+from the browser. There is no transcript to act on; the model listens, decides, calls your tools,
+and answers in a voice, and you can interrupt it mid-sentence.
+
+If you watched Marc Englund's
+[Vaadin Create 2026 session on Draiv](https://vaadin.com/vaadin-create-2026), this is what he was
+using for most of the demo: the application was operated almost entirely by talking to it, with
+the screen doing what a screen is for, showing the result. <!-- verify: video id AzZ-5LTBwD4,
+"Introducing Draiv: Your GUI as an A(gent)I(nterface)"; recordings need a free account -->
+
+The architecture is less exotic than it sounds. The server does two things, and the browser does
+the rest:
+
+```java
+@ClientCallable
+private String mintSession() {           // a short-lived key; the API key stays on the server
+    return sessions.mint(instructions);
+}
+
+@ClientCallable
+private String callTool(String name, String argsJson) {
+    // on the user's own UI, under its lock; the UI changes return in this same round trip
+    return AssistedUi.callWith(UI.getCurrent(), () -> sessions.invoke(name, argsJson));
+}
+```
+
+The browser side is about 120 lines: open the peer connection, send the microphone, listen on a
+data channel for `function_call` events, call `$server.callTool` for each, post the result back,
+and ask the model to continue. The tools are the same `inspect`/`apply`/`navigate` the text agent
+uses, so the model sees the same form and sets the same fields. <!-- the demo's RealtimeVoiceButton -->
+
+<!-- screenshot: the realtime page mid-conversation, form half filled, transcript lines -->
+
+And it feels different. You say "Cityline, lobby doors won't lock, today", the fields fill while
+the model says "Done, priority?", you say "high", and it is. The back-and-forth is what text input
+can't do, and for a hands-busy user it is the whole point.
+
+It also costs more, in every sense:
+
+- **Money.** Audio tokens are priced far above text. Current list prices put a balanced
+  conversation somewhere around $0.15–0.20 a minute, and the session is open the whole time, not
+  just while someone is talking. <!-- verify against the OpenAI pricing page at publish time;
+  figures from third-party summaries of gpt-realtime-2.1 ($32/$64 per 1M audio tokens) -->
+- **Privacy.** The audio goes to OpenAI, full stop. There is no on-device option, and no choice
+  of provider on the voice side, whatever your text agent uses.
+- **Lock-in and churn.** The event protocol has changed names between versions; a wrapper has to
+  keep up.
+- **Auditability.** The model acts on the audio. The transcript you can show the user is a side
+  channel, and it can differ from what the model understood.
+- **The room.** Spoken answers are great with a headset and intrusive in an open office; a laptop
+  speaker next to a laptop microphone needs push-to-talk or good echo cancellation.
+
+## Side by side
+
+| | OS dictation & voice control | Web Speech API | Realtime conversation |
+|---|---|---|---|
+| Code in your app | None (good labels) | A component or a few lines of Java | ~120 lines of browser code plus two server callbacks |
+| Where the audio goes | The device (mostly) | Browser vendor's cloud, or the device in Chrome/Edge; your server as fallback | OpenAI |
+| Works offline | Yes | On-device mode only | No |
+| Browsers | All | Chrome, Edge, Safari; Firefox via the server fallback | Any with WebRTC |
+| Latency to first word on screen | Instant | Instant (words appear while speaking) | 1–2 s to connect, then quick turns |
+| Understands intent | No | Only with an agent behind it | Yes, natively |
+| Can ask back | No | No (one request at a time) | Yes |
+| Speaks back | Screen reader only | Yes, with the OS voices | Yes, with the model's voice |
+| What the user can check | The typed text | The text before or after it runs | A transcript, after the fact |
+| Cost per use | Nothing | Nothing (or a transcription call) | Tens of cents a minute |
+| Lock-in | None | A W3C API | One vendor's protocol |
+
+## Where we think this goes
+
+Our bet, for the applications Vaadin is used for, is on the middle row, and on the on-device
+column of it.
+
+The realtime models are the most impressive thing in this post, and we expect to keep using them
+where conversation is the point. But most of what a business application needs from voice is not
+conversation. It is a sentence, understood, acted on, and shown. Recognition on the device is
+already fast enough for that, improves with every browser release, costs nothing per request, and
+leaves the audio where privacy officers want it. Put a capable text agent behind it and you get
+nearly everything the realtime model gives you, with text in the middle that you can log, show,
+edit and test. The one thing you lose, the model asking back, is worth a lot less in a UI that
+already shows what happened and lets you fix it with a click.
+
+The trajectory of the browser API points the same way: on-device recognition shipped in Chrome,
+Firefox is building its own around a local model, and the specification work now includes offline
+recognition and contextual biasing. <!-- verify: WebAudio/web-speech-api PRs 157/159 --> The gap
+between "the browser does it" and "the cloud does it" is closing from the browser's side.
+
+So, for a new Vaadin application in 2026:
+
+1. **Make it accessible.** Labels on everything. The operating system's voice control is then
+   yours for free, and so is a large part of what an agent needs to operate the UI.
+2. **Add dictation where sentences are typed.** A `DictationButton` on the long text fields,
+   on-device preferred, with the server fallback for Firefox. This is an afternoon.
+3. **Put an agent behind the sentence** where the sentence is a request, not content. That is
+   where draiv is heading, and why both prototypes in it, dictation and realtime, share one
+   microphone and one set of tools.
+4. **Reach for realtime** for the hands-busy, eyes-busy, headset-wearing cases, and budget for it.
+
+## Try it
+
+The demo application behind the screenshots is at <!-- link once deployed -->, with the source
+<!-- link -->. It needs an OpenAI key for the two agent parts; the dictation and read-aloud parts
+work without one.
+
+The WebSpeech add-on 3.0 is in the Directory <!-- verify at publish: link to the released 3.0.0 -->,
+and draiv is an open experiment at
+[github.com/vaadin/draiv-experiment](https://github.com/vaadin/draiv-experiment). If you are
+building something voice-shaped on Vaadin, we would like to hear what you are running into; the
+findings register in that repository is where the gaps go.

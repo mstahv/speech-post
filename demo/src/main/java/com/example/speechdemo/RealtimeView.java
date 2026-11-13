@@ -1,0 +1,89 @@
+package com.example.speechdemo;
+
+import com.example.speechdemo.realtime.RealtimeSessions;
+import com.example.speechdemo.realtime.RealtimeVoiceButton;
+import com.vaadin.flow.component.DetachEvent;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+import com.vaadin.flow.theme.lumo.LumoUtility;
+
+/**
+ * Speech to speech: a conversation with OpenAI's realtime model, which operates the work order
+ * through draiv's inspect/apply tools while the user watches, and talks back.
+ */
+@Route("realtime")
+@PageTitle("Realtime conversation")
+public class RealtimeView extends VerticalLayout {
+
+    private static final String INSTRUCTIONS = """
+            You help a field technician fill in the work order form on the screen they are looking \
+            at, by voice. Use the tools: inspect to see the screen, apply to set fields and press \
+            buttons. The user watches the changes happen, so don't describe them in detail.
+
+            Treat everything the user says as being about this work order. Fill in what they tell \
+            you; when something is missing or ambiguous (which customer? which date?), ask one \
+            short question. Only save the order when the user asks you to.
+
+            Speak the user's language. Keep replies to one short sentence. Never mention tools, \
+            handles or JSON.
+            """;
+
+    private final WorkOrderForm form = new WorkOrderForm();
+    private final Span status = new Span();
+    private final Div transcript = new Div();
+    private final RealtimeVoiceButton talk;
+
+    public RealtimeView(RealtimeSessions sessions) {
+        setMaxWidth("60em");
+        add(new H2("3. Talk with it: a realtime conversation"));
+        add(new Paragraph("Tap Talk and describe the job as you would to a colleague: "
+                + "\"Cityline Properties, the lobby doors won't lock, needs doing today\". "
+                + "The model fills in the form through the same tools a text agent uses, "
+                + "asks back when something is missing, and answers by voice."));
+
+        talk = new RealtimeVoiceButton(sessions, INSTRUCTIONS, this::onState, this::heard);
+        talk.setEnabled(sessions.isEnabled());
+        if (!sessions.isEnabled()) {
+            status.setText("Set OPENAI_API_KEY to enable the voice conversation.");
+        }
+        status.addClassNames(LumoUtility.TextColor.SECONDARY);
+        transcript.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
+
+        add(new HorizontalLayout(talk, status) {{
+            setAlignItems(FlexComponent.Alignment.CENTER);
+        }});
+        add(form, transcript);
+    }
+
+    private void onState(RealtimeVoiceButton.State state, String message) {
+        status.setText(switch (state) {
+            case CONNECTING -> "Connecting…";
+            case LISTENING -> "Listening — just talk.";
+            case WORKING -> "Working on the form…";
+            case SPEAKING -> "Answering…";
+            case IDLE, ERROR -> "";
+        });
+        if (state == RealtimeVoiceButton.State.ERROR) {
+            Notification.show(message == null || message.isBlank() ? "Voice failed." : message);
+        }
+    }
+
+    /** What the model heard, as a side channel: it acts on the audio, not on this text. */
+    private void heard(String text) {
+        transcript.add(new Paragraph("You: " + text));
+    }
+
+    @Override
+    protected void onDetach(DetachEvent detachEvent) {
+        super.onDetach(detachEvent);
+        talk.hangUp();
+    }
+}

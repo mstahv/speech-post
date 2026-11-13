@@ -1,0 +1,13 @@
+target/
+node_modules/
+.vaadin/
+src/main/frontend/generated/
+src/main/frontend/index.html
+src/main/bundles/
+package.json
+package-lock.json
+tsconfig.json
+types.d.ts
+vite.config.ts
+vite.generated.ts
+*.log

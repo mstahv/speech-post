@@ -11,8 +11,9 @@
   `org.parttio:web-speech`). Package `org.vaadin.webspeech`. The demo uses the release.
 - draiv snapshots for the demo: Vaadin's pre-release repository
   (https://maven.vaadin.com/vaadin-prereleases, `0.0.1-alpha1-SNAPSHOT`). Published by the
-  manual `snapshot.yml` workflow; the copy there is from 2026-11-05 and predates #118 (goal
-  bar button alignment) and #119 (launchers implement HasEnabled), which the demo needs.
+  manual `snapshot.yml` workflow; republished from main on 2026-11-13 (build
+  `20261113.134845-8`, includes #118 and #119). The demo compiles against it with no local
+  draiv install.
 - Pre-release post: https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai
   (Marc Englund, 2026-09-30). Mentions "realtime voice" and that Parempi was driven by voice.
 - Vaadin Create 2026: https://vaadin.com/vaadin-create-2026. Marc's session "Introducing Draiv:

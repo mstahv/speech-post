@@ -126,20 +126,28 @@ Where the audio goes is one option, and it is the one we expect every serious ap
 
 ```java
 RecognitionOptions.builder()
-        .engine(RecognitionEngine.PREFER_ON_DEVICE)   // or ON_DEVICE_ONLY
+        .engine(RecognitionEngine.ON_DEVICE_OR_SERVER)
         .lang(Locale.of("fi", "FI"))
         .phrases(List.of("Borealis Dairy", "Cityline Properties"))  // bias towards your vocabulary
         .build();
 ```
 
-`PREFER_ON_DEVICE` uses the device when the language pack is installed, downloads it for next
-time when it isn't, and uses the browser's default meanwhile. `ON_DEVICE_ONLY` never sends audio
-anywhere. And for the browsers that can't recognize at all, the session can record instead and let
-*your* server transcribe, with Spring AI, OpenAI, Azure or a local Whisper:
+The engines are the policy, spelled out: `PREFER_ON_DEVICE` uses the device when the language
+pack is installed, downloads it for next time when it isn't, and uses the browser's default (the
+vendor's cloud) meanwhile. `ON_DEVICE_ONLY` never sends audio anywhere and fails without the pack.
+`ON_DEVICE_OR_SERVER` is the one we expect most business applications to pick: on the device when
+possible, otherwise *your* server, never the vendor's cloud. For that, and for the browsers that
+can't recognize at all, the session records instead and hands the audio to a transcriber you
+provide, with Spring AI, OpenAI, Azure or a local Whisper:
 
 ```java
-recognition.setServerFallback((audio, contentType) ->
-        transcriptionModel.transcribe(new InputStreamResource(audio)));
+recognition.setServerFallback(recording -> transcriptionModel.transcribe(
+        new InputStreamResource(recording.audio()) {
+            @Override
+            public String getFilename() {
+                return recording.fileName();   // OpenAI tells the format from the name
+            }
+        }));
 ```
 
 That covers every browser, and the application, not the browser vendor, chooses the speech service.
@@ -171,14 +179,10 @@ class SpokenGoalBar extends AiGoalBar {
         super(assistant, "Fill in",
               "Fill in the work order on screen from this description: \"%s\". "
             + "Set only the fields it gives a value for; do not save.");
-        // one sentence: listening ends at the first pause, and the goal runs
-        DictationButton mic = new DictationButton(getPromptField(),
-                RecognitionOptions.builder().continuous(false).interimResults(true).build());
+        DictationButton mic = new DictationButton(getPromptField());
+        mic.setContinuous(false);   // one request: a pause ends the session, and the goal runs
         getPromptField().setSuffixComponent(mic);
-        mic.getRecognition().addEndListener(text -> {
-            getPromptField().setValue(text);
-            button().click();
-        });
+        mic.getRecognition().addEndListener(text -> button().click());
     }
 }
 ```
@@ -293,7 +297,7 @@ So, for a new Vaadin application in 2026:
 1. **Make it accessible.** Labels on everything. The operating system's voice control is then
    yours for free, and so is a large part of what an agent needs to operate the UI.
 2. **Add dictation where sentences are typed.** A `DictationButton` on the long text fields,
-   on-device preferred, with the server fallback for Firefox. This is an afternoon.
+   `ON_DEVICE_OR_SERVER` with a Spring AI transcriber behind it. This is an afternoon.
 3. **Put an agent behind the sentence** where the sentence is a request, not content. That is
    where draiv is heading, and why both prototypes in it, dictation and realtime, share one
    microphone and one set of tools.

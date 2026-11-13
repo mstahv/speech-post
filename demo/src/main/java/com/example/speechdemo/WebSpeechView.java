@@ -2,6 +2,7 @@ package com.example.speechdemo;
 
 import com.vaadin.draiv.ai.ui.AiGoalBar;
 import com.vaadin.draiv.ai.ui.UiAssistant;
+import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H2;
@@ -19,7 +20,6 @@ import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.io.InputStreamResource;
 import org.vaadin.webspeech.RecognitionEngine;
-import org.vaadin.webspeech.RecognitionOptions;
 import org.vaadin.webspeech.SpeechRecognition;
 import org.vaadin.webspeech.SpeechSupport;
 import org.vaadin.webspeech.SpeechSynthesis;
@@ -30,8 +30,6 @@ import org.vaadin.webspeech.ui.LanguageSelect;
 import org.vaadin.webspeech.ui.ReadAloudButton;
 import org.vaadin.webspeech.ui.VoiceSelect;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 
@@ -51,8 +49,8 @@ public class WebSpeechView extends VerticalLayout {
             e -> applyEngine(), RecognitionEngine.values());
     private final Span status = new Span();
 
-    private final DictationButton dictateProblem = new DictationButton(form.getProblem(), options());
-    private final DictationButton dictateSite = new DictationButton(form.getSite(), options()) {{
+    private final DictationButton dictateProblem = new DictationButton(form.getProblem());
+    private final DictationButton dictateSite = new DictationButton(form.getSite()) {{
         setTriggerMode(TriggerMode.HOLD);     // push-to-talk: listens while held
         setAppend(false);                     // the spoken address replaces the value
         setIconOnly(true);
@@ -72,11 +70,14 @@ public class WebSpeechView extends VerticalLayout {
 
         engine.setItemLabelGenerator(e -> switch (e) {
             case ANY -> "wherever the browser does it (default)";
-            case PREFER_ON_DEVICE -> "on this device when possible";
+            case PREFER_ON_DEVICE -> "on this device when possible, else the browser's cloud";
             case ON_DEVICE_ONLY -> "on this device only";
+            case ON_DEVICE_OR_SERVER -> "on this device, else our own server";
+            case SERVER -> "always our own server";
         });
         engine.setValue(RecognitionEngine.ANY);
-        engine.setHelperText("Chrome and Edge can recognize on the device once a language pack is installed.");
+        engine.setHelperText("Chrome and Edge can recognize on the device once a language pack "
+                + "is installed. \"Our own server\" records and transcribes with Spring AI.");
 
         form.getSite().setSuffixComponent(dictateSite);
         add(new HorizontalLayout(language, voice, engine) {{ setWrap(true); }});
@@ -98,10 +99,17 @@ public class WebSpeechView extends VerticalLayout {
         // iOS Safari only speaks later if speech was first started inside a user gesture.
         SpeechSynthesis.prime(readAloud);
 
-        // Firefox has no SpeechRecognition. Record there, and let the server transcribe.
+        // Firefox has no SpeechRecognition, and the SERVER engines never use the browser's:
+        // the browser records, and Spring AI transcribes on the server.
         TranscriptionModel model = transcription.getIfAvailable();
         if (model != null) {
-            SpeechToText fallback = (audio, contentType) -> transcribe(model, audio, contentType);
+            SpeechToText fallback = recording -> model.transcribe(
+                    new InputStreamResource(recording.audio()) {
+                        @Override
+                        public String getFilename() {
+                            return recording.fileName(); // OpenAI needs the format in the name
+                        }
+                    });
             dictateProblem.getRecognition().setServerFallback(fallback);
             dictateSite.getRecognition().setServerFallback(fallback);
         }
@@ -125,17 +133,14 @@ public class WebSpeechView extends VerticalLayout {
     }
 
     @Override
-    protected void onAttach(com.vaadin.flow.component.AttachEvent attachEvent) {
+    protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
         SpeechRecognition.whenSupportKnown(attachEvent.getUI(), support -> {
-            if (support == SpeechSupport.UNSUPPORTED && dictateProblem.getRecognition().getServerFallback() == null) {
+            if (support == SpeechSupport.UNSUPPORTED
+                    && dictateProblem.getRecognition().getServerFallback() == null) {
                 status.setText("This browser has no speech recognition, and no server fallback is configured.");
             }
         });
-    }
-
-    private static RecognitionOptions options() {
-        return RecognitionOptions.builder().continuous(true).interimResults(true).build();
     }
 
     private void applyEngine() {
@@ -162,22 +167,9 @@ public class WebSpeechView extends VerticalLayout {
         });
     }
 
-    /** Runs on the upload's request thread, outside the session lock. */
-    private static String transcribe(TranscriptionModel model, InputStream audio, String contentType)
-            throws IOException {
-        byte[] bytes = audio.readAllBytes();
-        String ext = contentType != null && contentType.contains("mp4") ? "m4a" : "webm";
-        return model.transcribe(new org.springframework.core.io.ByteArrayResource(bytes) {
-            @Override
-            public String getFilename() {
-                return "speech." + ext; // OpenAI detects the format from the file name
-            }
-        });
-    }
-
     /**
-     * draiv's goal bar with the add-on's microphone in its prompt field. When the user stops
-     * talking, the spoken request runs exactly like a typed one.
+     * draiv's goal bar with the add-on's microphone in its prompt field. The microphone listens
+     * for one request; when the user pauses, the spoken request runs exactly like a typed one.
      */
     static class SpokenGoalBar extends AiGoalBar {
 
@@ -190,10 +182,8 @@ public class WebSpeechView extends VerticalLayout {
             super(assistant, "Fill in", GOAL);
             setPlaceholder("Say or type what the work order is about");
             setClearPromptOnSuccess(false);
-            // One request at a time: listening ends at the first pause, and the goal runs.
-            RecognitionOptions oneSentence = RecognitionOptions.builder()
-                    .continuous(false).interimResults(true).cancelSpeechOnStart(true).build();
-            DictationButton mic = new DictationButton(getPromptField(), oneSentence) {{
+            DictationButton mic = new DictationButton(getPromptField()) {{
+                setContinuous(false);   // one request: a pause ends the session
                 setAppend(false);
                 setIconOnly(true);
                 setTexts("Say it", "Listening");
@@ -201,9 +191,9 @@ public class WebSpeechView extends VerticalLayout {
                 setActiveVariants();
             }};
             getPromptField().setSuffixComponent(mic);
-            mic.getRecognition().addEndListener(transcript -> {
-                if (transcript != null && !transcript.isBlank()) {
-                    getPromptField().setValue(transcript);
+            // The prompt already has its final value when the end listener runs.
+            mic.getRecognition().addEndListener(text -> {
+                if (!getPromptField().getValue().isBlank()) {
                     button().click();
                 }
             });

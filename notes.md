@@ -6,8 +6,8 @@
   realtime conversation (B, PR #87, branch `proto/voice-realtime`); comparison tables there.
 - `voice-engine-3-memo.md` and `voice-engine-3-memo-2.md` in the draiv repo root: what draiv
   needed from the add-on; most of it landed in the 3.0 draft.
-- WebSpeech add-on 3.0: branch `voice-engine-3.0` of parttio/addon-voice-engine, commit
-  2295733 ("Rename to WebSpeech for Vaadin (org.parttio:web-speech)"). Package
+- WebSpeech add-on 3.0: branch `voice-engine-3.0` of parttio/addon-voice-engine, at commit
+  `014840d` (2026-11-13; renamed to `org.parttio:web-speech` in 2295733). Package
   `org.vaadin.webspeech`. Not released; built locally as 3.0.0-SNAPSHOT.
 - Pre-release post: https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai
   (Marc Englund, 2026-09-30). Mentions "realtime voice" and that Parempi was driven by voice.
@@ -58,25 +58,22 @@ All taken in headless Chromium against the running demo, 2x, Aura "Sunset Glass"
 
 ### WebSpeech add-on
 
-- `RecognitionEngine` has exactly ANY / PREFER_ON_DEVICE / ON_DEVICE_ONLY, so "on the device, else
-  my server, never the vendor's cloud" is still not expressible (memo 2, gap 3). The post's
-  advice "on-device preferred, server fallback for Firefox" is `PREFER_ON_DEVICE` + fallback,
-  which still allows the vendor cloud in between. Worth fixing before 3.0.0 or documenting.
-- `SpeechToText` is `(InputStream, contentType)`: OpenAI needs a file name with an extension, so
-  every Spring AI user writes the same `ByteArrayResource` with `getFilename()` override (memo 2,
-  gap 7). The demo does it in `WebSpeechView.transcribe`. A `Recording` parameter object, or at
-  least a documented snippet in the README, would help.
+All five findings from the first demo build landed in add-on commit `014840d` ("Server-only
+engines, Recording parameter object, single-request dictation", 2026-11-13), and the demo and the
+post now use them:
 
-- `new DictationButton(field)` is continuous by default: it listens until tapped again. For
-  "say one request" (a goal bar, a search box) you want `continuous(false)`, so a pause ends the
-  session and the request runs. First version of the demo had the default and the goal never ran
-  in the headless test. Worth a sentence in the README, or a `DictationButton.oneSentence(field)`
-  factory / `setContinuous(boolean)` on the button.
-- The `end` listener runs *after* the live target's final value is set on the server (checked:
-  `SpeechRecognition` sets the value, then fires end listeners), so `getPromptField().getValue()`
-  is usable there. Not documented; the javadoc of `addEndListener` could say so.
-- Headless Chromium with a fake `SpeechRecognition` works out of the box for E2E tests, as long
-  as the fake fires `end` (non-continuous) or the test taps the button again (continuous).
+- `RecognitionEngine.ON_DEVICE_OR_SERVER` and `SERVER` (was: not expressible; the post's advice
+  needed `PREFER_ON_DEVICE` + fallback, which still allowed the vendor cloud).
+- `SpeechToText.transcribe(Recording)` with `fileName()`, `lang()`, `phrases()` (was: every
+  Spring AI user wrote the same `ByteArrayResource` + `getFilename()` trick).
+- `DictationButton.setContinuous(false)` for one request (was: the goal never ran in the first
+  demo build because the default is continuous).
+- `addEndListener` javadoc says the live target already has its final value.
+- README: the Spring AI fallback snippet and the fake-`SpeechRecognition` E2E recipe.
+
+Still open after `014840d`: nothing from the demo. The memo-2 items the demo did not touch
+(tap-or-hold trigger, which engine actually ran, a `TRANSCRIBING` phase, transcription failure
+messages, duration limits) remain as listed in `voice-engine-3-memo-2.md`.
 
 ### draiv (PR #86 dictation, PR #87 realtime)
 

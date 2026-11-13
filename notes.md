@@ -62,23 +62,10 @@ All taken in headless Chromium against the running demo, 2x, Aura "Sunset Glass"
 
 ### WebSpeech add-on
 
-Open against the `voice-engine-3.0` branch at `677c016` (2026-11-13). Everything the demo found
-earlier (server-only engines, `Recording`, `setContinuous`, end-listener docs, the Spring AI and
-E2E recipes, the Firefox wording) has landed and is not listed.
-
-- **`setPointerCapture` unguarded** in the HOLD trigger's `pointerdown` handler. A synthetic
-  `PointerEvent` (a keyboard shortcut forwarded as a pointer press, or a test) throws "No active
-  pointer with the given id" and the session never starts. A try/catch is cheap.
-- **No keyboard trigger.** The demo forwards F8 as a Space keydown/keyup on the button, which the
-  binding understands; `bindKey(Key.F8, TriggerMode.HOLD)` on `SpeechRecognition` (global, not
-  only while the button has focus) would make push-to-talk from the keyboard a one-liner.
-- **Stale base for `append = true`.** The server's base for the final `setValue` is the
-  server-side value at `begin()` (`liveBase`), while the browser joins onto the field's actual
-  `original`. If the user edited the field and the session starts without a blur (a keyboard
-  trigger, or a button that doesn't take focus on click, as in Safari), the final value differs
-  from what the user saw during dictation. The browser could send `original` with the `start`
-  event and the server use it as the base. (The demo hit the same thing in its own append logic
-  and fixed it with `ValueChangeMode.LAZY`.)
+Nothing open from the demo against the `voice-engine-3.0` branch at `e3d75df` (2026-11-13):
+everything the demo found (server-only engines, `Recording`, `setContinuous`, end-listener docs,
+the Spring AI and E2E recipes, the Firefox wording, `bindKey`, guarded pointer capture, append to
+the value the user sees) has landed, and the demo uses it.
 
 The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actually ran, a
 `TRANSCRIBING` phase, transcription failure messages, duration limits) remain as listed in

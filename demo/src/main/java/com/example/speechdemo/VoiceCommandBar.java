@@ -1,6 +1,7 @@
 package com.example.speechdemo;
 
 import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Span;
@@ -19,7 +20,7 @@ import java.util.Locale;
 
 /**
  * Speech as a command, not as text input. The recognition session has no field: hold the button
- * (or F8 anywhere on the page), say "priority urgent and book it for Friday", and the final
+ * or F8 anywhere on the page, say "priority urgent and book it for Friday", and the final
  * transcript arrives in a listener on the server, where {@link VoiceCommands} turns it into
  * changes on the form.
  *
@@ -41,6 +42,7 @@ public class VoiceCommandBar extends HorizontalLayout {
                 .phrases(VoiceCommands.vocabulary())      // bias: customer names, priorities, verbs
                 .build());
         recognition.bindTrigger(hold, TriggerMode.HOLD);  // listens while held; Escape aborts
+        recognition.bindKey(Key.F8, TriggerMode.HOLD);     // the same, with F8 held anywhere on the page
         recognition.setInterimResultsToServer(false);
 
         recognition.addActiveChangeListener(active -> {
@@ -82,21 +84,13 @@ public class VoiceCommandBar extends HorizontalLayout {
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
-        // A keyboard shortcut for push-to-talk: F8 held anywhere = Space held on the button, which
-        // the trigger binding already understands as "hold". The field that has focus keeps it, so
-        // the server knows where the words belong. Holding the button itself with the mouse takes
-        // the focus away first: the button is always a command.
+        // Holding the button with the mouse takes the focus away from any field first, so the
+        // button is always a command. F8 (bound above) leaves the focus where it is, so the
+        // server knows which field the words belong to.
         hold.getElement().executeJs("""
                 const button = this;
                 button.addEventListener('pointerdown', () => {
                   if (document.activeElement && document.activeElement !== button) { document.activeElement.blur(); }
-                });
-                const forward = (type) => button.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true }));
-                document.addEventListener('keydown', (e) => {
-                  if (e.key === 'F8' && !e.repeat) { e.preventDefault(); forward('keydown'); }
-                });
-                document.addEventListener('keyup', (e) => {
-                  if (e.key === 'F8') { e.preventDefault(); forward('keyup'); }
                 });
                 """);
     }

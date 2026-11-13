@@ -188,6 +188,7 @@ SpeechRecognition recognition = SpeechRecognition.create(this, RecognitionOption
         .phrases(VoiceCommands.vocabulary())   // customer names, priorities, the verbs
         .build());
 recognition.bindTrigger(holdButton, TriggerMode.HOLD);   // starts in the browser, no round trip
+recognition.bindKey(Key.F8, TriggerMode.HOLD);           // or while F8 is held, anywhere on the page
 recognition.addEndListener(spoken -> outcome.setText(
         String.join(", ", VoiceCommands.apply(spoken, form))));   // "priority urgent" → Priority: Urgent
 ```

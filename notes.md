@@ -25,8 +25,25 @@
 - On-device Web Speech in Chrome: available from Chrome 139 per the chrome-ai-dev-preview-discuss
   group; MDN documents `available()`, `install()`, `processLocally` and the
   `on-device-speech-recognition` Permissions-Policy. No official release note found.
-- Safari: `webkitSpeechRecognition` since 14.1 / iOS 14.5; addpipe's SpeechAnalyzer article
-  (2026-08-17) found it still goes to Apple's servers on macOS 26 and fails offline.
+- Safari: `webkitSpeechRecognition` since 14.1 / iOS 14.5. **Where the audio goes (researched
+  2026-11-13):** WebKit's `Source/WebCore/Modules/speech/cocoa/WebSpeechRecognizerTask.mm`
+  creates an `SFSpeechRecognizer` for the requested locale and does
+  `if ([_recognizer supportsOnDeviceRecognition]) [_request setRequiresOnDeviceRecognition:YES];`
+  (there since the first implementation, commit a883d05 2020-12-14, unchanged on main). Apple:
+  `requiresOnDeviceRecognition` "determines whether a request must keep its audio data on the
+  device". So Safari recognizes on the device wherever Apple's framework can for that device and
+  language, and on Apple's servers otherwise; the page cannot choose (no `processLocally`,
+  `available()`, `install()`). Availability check is `[recognizer isAvailable]`
+  (MediaPermissionUtilities.mm), and Siri or Dictation must be enabled (WebKit bug 225298).
+  WebKit's own prompt: "Allow “%@” to capture your audio and use it for speech recognition?";
+  the "sent to Apple" wording is the OS-level Speech Recognition privacy prompt shown to every
+  app using the framework, on-device or not. Apple's Siri & Dictation privacy page says audio
+  "may be sent to Apple" for apps using Speech Recognition, and is stored only with the "Improve
+  Siri and Dictation" opt-in. Third parties conflict: addpipe deep dive (2025-04) "Safari can
+  transcribe English speech without being connected to the internet"; addpipe SpeechAnalyzer
+  article (2026-08-17) "does not work offline" on macOS 26, hardware unstated; textintoaudio
+  "on-device or on Apple's servers depending on language and device". **Open: test on a Mac
+  with Wi-Fi off (en-US, Dictation enabled).**
 - Firefox: **shipped in Firefox 160 (160.0 released 2026-11-10)** with `processLocally`,
   `available()` and `install()` from the start; `phrases` accepted but without effect; Firefox
   for Android still none (bugzil.la/1244242). Source: MDN browser-compat-data

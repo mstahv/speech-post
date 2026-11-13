@@ -38,8 +38,9 @@ public class SpeechSettingsDialog extends Dialog {
             default -> e.name();
         });
         engine.setValue(RecognitionEngine.ANY);
-        engine.setHelperText("Chrome, Edge and Firefox can recognize on the device once a language "
-                + "pack is installed; the first on-device request downloads it.");
+        engine.setHelperText("Chrome, Edge and Firefox recognize on the device when asked and a language "
+                + "pack is installed; the first on-device request downloads it. Safari decides on its "
+                + "own: on the device whenever it can for the language, else Apple's service.");
         engine.setWidthFull();
         language.setWidthFull();
         voice.setWidthFull();

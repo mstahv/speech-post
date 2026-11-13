@@ -94,8 +94,8 @@ text afterwards.
 
 This is the question to ask about every speech feature, and the browser's answer has been changing:
 
-- By default, Chrome sends your audio to Google, Edge to Microsoft, and Safari to Apple. Fine for a
-  demo, a problem for a hospital.
+- By default, Chrome sends your audio to Google and Edge to Microsoft. Fine for a demo, a problem
+  for a hospital.
 - Since Chrome 139 (and Edge on the same engine) a page can ask for **on-device recognition**
   with `processLocally = true`, check whether a language pack is installed with
   `SpeechRecognition.available()`, and trigger the download with `install()`. The audio never
@@ -105,8 +105,17 @@ This is the question to ask about every speech feature, and the browser's answer
   `chrome://components`), and from then on recognition stays on the device. <!-- verify: observed
   on 2026-11-13 with the demo's "Can this device do it offline?" button --> <!-- verify: Chrome 139 as the first
   stable with processLocally; per chrome-ai-dev-preview-discuss, not an official release note -->
-- Safari's `webkitSpeechRecognition` still goes to Apple's servers, even on macOS 26 where
-  Apple's own apps use the new on-device SpeechAnalyzer. <!-- verify: addpipe test, Aug 2026 -->
+- Safari is the quiet exception. WebKit has, since its first implementation in 2021, asked Apple's
+  speech framework to keep the audio on the device whenever the device and language support it,
+  and used Apple's servers only when they don't. The page gets no say and needs none: there is no
+  `processLocally`, no language pack to install, and the system prompt still talks about sending
+  speech data to Apple because that is the framework's generic wording for every app. On an Apple
+  silicon Mac or a recent iPhone with an on-device dictation language, Safari is already the
+  on-device browser; it just doesn't tell you. <!-- verify: WebKit WebSpeechRecognizerTask.mm,
+  `if ([_recognizer supportsOnDeviceRecognition]) [_request setRequiresOnDeviceRecognition:YES]`,
+  present since the 2020-12 implementation and on main 2026-11-13. Third-party offline tests
+  disagree (addpipe 2025: English works offline; addpipe 2026-08: did not on macOS 26, hardware
+  unstated). Test on a Mac with Wi-Fi off before publishing. -->
 - Firefox was the holdout for a decade, and shipped it in Firefox 160 this month, on the device
   from day one: `processLocally`, `available()` and `install()` are all there. <!-- verify: BCD
   says 160 for all four; 160.0 released 2026-11-10; Firefox for Android still none -->
@@ -376,7 +385,7 @@ flowchart LR
 | | OS dictation & voice control | Web Speech API | Realtime conversation |
 |---|---|---|---|
 | Code in your app | None (good labels) | A component or a few lines of Java | ~120 lines of browser code plus two server callbacks |
-| Where the audio goes | The device (mostly) | Browser vendor's cloud, or the device in Chrome/Edge, or your own transcriber | OpenAI |
+| Where the audio goes | The device (mostly) | The device, when asked (Chrome, Edge, Firefox) or when it can (Safari); else the vendor's cloud, or your own transcriber | OpenAI |
 | Works offline | Yes | On-device mode only | No |
 | Browsers | All | Chrome, Edge, Safari, Firefox 160+ | Any with WebRTC |
 | Latency to first word on screen | Instant | Instant (words appear while speaking) | 1–2 s to connect, then quick turns |

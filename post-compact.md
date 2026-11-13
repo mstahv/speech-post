@@ -78,15 +78,20 @@ hold up; what has changed is where the recognition runs, and what you can do wit
 
 This is the question to ask about every speech feature, and the browser's answer is changing:
 
-- By default Chrome sends your audio to Google, Edge to Microsoft, Safari to Apple. Fine for a
-  demo, a problem for a hospital.
+- By default Chrome sends your audio to Google and Edge to Microsoft. Fine for a demo, a problem
+  for a hospital.
 - Since Chrome 139 (and Edge) a page can *ask* for **on-device recognition** with
   `processLocally = true`, check for a language pack with `available()` and download it with
   `install()`. Without the hint Chrome keeps using Google even on a machine that could do it
   locally; with it, the first request downloads the pack and recognition stays on the device from
   then on, offline included. <!-- verify: observed 2026-11-13 with the demo; Chrome 139 as the
   first stable with processLocally -->
-- Safari still sends the audio to Apple, even on macOS 26. <!-- verify: addpipe test, Aug 2026 -->
+- Safari is the quiet exception: WebKit keeps the audio on the device whenever the device and
+  language support it, and uses Apple's servers only otherwise. The page gets no say (no
+  `processLocally`, no pack to install), and the system prompt still mentions sending speech data
+  to Apple, because that is its generic wording for every app. <!-- verify: WebKit
+  WebSpeechRecognizerTask.mm sets requiresOnDeviceRecognition when supported, since 2020-12. Test
+  on a Mac with Wi-Fi off before publishing; third-party offline reports disagree. -->
 - Firefox 160 arrived this month with all of the above, on the device. <!-- verify: BCD says 160;
   Firefox for Android still none -->
 
@@ -311,7 +316,7 @@ flowchart LR
 | | OS dictation & voice control | Web Speech API | Realtime conversation |
 |---|---|---|---|
 | Code in your app | None (good labels) | A component or a few lines of Java | ~120 lines of browser code plus two server callbacks |
-| Where the audio goes | The device (mostly) | Browser vendor's cloud, or the device in Chrome/Edge/Firefox, or your own transcriber | OpenAI |
+| Where the audio goes | The device (mostly) | The device, when asked (Chrome, Edge, Firefox) or when it can (Safari); else the vendor's cloud, or your own transcriber | OpenAI |
 | Works offline | Yes | On-device mode only | No |
 | Browsers | All | Chrome, Edge, Safari, Firefox 160+ | Any with WebRTC |
 | Understands intent | No | Only with an agent behind it | Yes, natively |

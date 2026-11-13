@@ -21,7 +21,9 @@ Without `OPENAI_API_KEY` the app runs, and pages 1 and 2 work (dictation, read a
 check). The goal bar on page 2 and page 3 need the key.
 
 Browser support: speech recognition works in Chrome, Edge, Safari and Firefox 160+ (page 2 says
-so when it doesn't). On-device recognition: Chrome/Edge 139+ and Firefox 160+, not Safari. The
+so when it doesn't). On-device recognition: Chrome/Edge 139+ and Firefox 160+ when the page asks for it; Safari
+does it on its own whenever Apple's framework can for the device and language, and the page
+cannot choose. The
 add-on can record and let the server transcribe for a browser without the API; this demo leaves
 that out to keep the code small.
 
@@ -46,8 +48,7 @@ its text, errors with their code, end, and the start/stop/abort calls. Errors an
 also show as notifications. Reload the page after opening the console; the wrapper has to be in
 place before the add-on loads.
 
-Safari notes from the field: recognition goes through Apple's servers and needs Siri or
-Dictation enabled in System Settings, and it stays silent for a language tag without a region
+Safari notes from the field: recognition needs Siri or Dictation enabled in System Settings, and it stays silent for a language tag without a region
 (`en`); the add-on now adds one.
 
 ## Screenshots wanted for the post

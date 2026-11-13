@@ -73,7 +73,10 @@ public class WebSpeechView extends VerticalLayout {
         setMaxWidth("60em");
         add(new H2("2. The browser does it: the Web Speech API"));
         add(new Paragraph("Here the application owns the microphone. Four things the operating "
-                + "system's dictation cannot do for it:"));
+                + "system's dictation cannot do for it. Note that the first three involve no "
+                + "language model: the browser turns speech into text, and plain application "
+                + "code acts on it, so a command has to be said the way the code expects. Only "
+                + "the fourth, the agent, takes a free-form sentence."));
         add(new TryList());
 
         form.getSite().setSuffixComponent(dictateSite);
@@ -102,8 +105,9 @@ public class WebSpeechView extends VerticalLayout {
 
         add(new H3("4. …and let an agent act on the words"));
         add(new Paragraph("The same recognition, but the sentence goes to an AI agent that fills "
-                + "in the form through draiv's inspect/apply tools. Say or type a whole job: "
-                + "\"Borealis Dairy, cooling unit tripping, urgent, book it for Friday\"."));
+                + "in the form through draiv's inspect/apply tools, so the wording is free. Say or "
+                + "type a whole job: \"Borealis Dairy, cooling unit tripping, urgent, book it for "
+                + "Friday\", or \"the Duo bakery oven again, same as last week, Monday is fine\"."));
         UiAssistant agent = assistant.getIfAvailable();
         if (agent != null) {
             SpokenGoalBar bar = new SpokenGoalBar(agent);
@@ -154,12 +158,15 @@ public class WebSpeechView extends VerticalLayout {
                     item("With nothing focused, hold F8 (or Hold to command) and say "
                             + "\"priority urgent and customer Borealis, book it for Friday\".",
                             "Speech as a command: no field, the words reach a listener on the server, "
-                                    + "and a dozen regular expressions change the form. The recognizer is "
-                                    + "biased towards this screen's vocabulary."),
+                                    + "and a dozen regular expressions change the form. Exact wording: "
+                                    + "\"priority high\", \"customer Duo\", \"book it for Monday\", "
+                                    + "\"mark done\", \"save\". The recognizer is biased towards this "
+                                    + "screen's vocabulary."),
                     item("Press Read aloud.",
                             "The browser speaks the order with the voices the OS already has."),
-                    item("Say a whole job into the agent's field at the bottom.",
-                            "The sentence becomes a goal for an AI agent that fills in the form."));
+                    item("Say a whole job into the agent's field at the bottom, in your own words.",
+                            "The sentence becomes a goal for an AI agent that fills in the form; "
+                                    + "no fixed wording needed."));
             list.addClassNames(LumoUtility.Margin.NONE, LumoUtility.Padding.Left.LARGE);
             add(list);
             addClassNames(LumoUtility.Background.CONTRAST_5, LumoUtility.BorderRadius.MEDIUM,

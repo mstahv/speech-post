@@ -48,9 +48,13 @@ operating system has dictation built in, and every one of them has voice control
 None of this needs a line of code in your application. It needs something cheaper and rarer:
 **semantics**. Voice Control clicks a button by its visible label, so a button that says "Save
 work order" works and an icon-only button doesn't (until the user says "show numbers"). Dictation
-goes into the focused field, so the tab order matters. Vaadin's components get this right out of
-the box, with proper labels, accessible names, and keyboard handling, which is the main reason to
-mention it: if your app is accessible to a screen reader, it is already voice-controllable.
+goes into the focused field, so the tab order matters. In other words, it works in practice to
+exactly the degree that your application's accessibility is in order: voice control is a screen
+reader that clicks. Vaadin's components get the basics right out of the box, with proper labels,
+accessible names and keyboard handling, and
+[vaadin.com/accessibility](https://vaadin.com/accessibility) has the rest: what the components
+cover, what the application still has to do, and how to check. If your app passes that bar, it is
+already voice-controllable, and, as it happens, already a lot easier for an AI agent to operate.
 
 ![The work order form with no speech code at all: labelled fields and a button that says what it does, which is all the operating system's voice control needs.](screenshots/os-dictation.png)
 *No speech code. Labels are the whole integration.* <!-- replace with a macOS Voice Control

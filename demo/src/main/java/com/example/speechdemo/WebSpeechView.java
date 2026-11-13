@@ -88,10 +88,10 @@ public class WebSpeechView extends VerticalLayout {
 
         add(new H3("Speech as a command, not as text"));
         add(new Paragraph("No field involved: the final transcript arrives in a listener on the "
-                + "server, and a dozen regular expressions turn it into changes on the form. With "
-                + "\"on this device only\" the recognizer is also biased towards this screen's "
-                + "vocabulary (the customer names, the priorities, the verbs); Chrome applies that "
-                + "only on the device. The language and the engine are the application's choice. Try \"priority urgent and customer Borealis\", \"book it for Friday\", "
+                + "server, and a dozen regular expressions turn it into changes on the form. The "
+                + "recognizer is biased towards this screen's vocabulary (the customer names, the "
+                + "priorities, the verbs; applied when it runs on the device), and the language and "
+                + "the engine are the application's choice. Try \"priority urgent and customer Borealis\", \"book it for Friday\", "
                 + "\"mark done\", \"save\". Context counts: hold F8 while you are in a field and the "
                 + "words go into that field; in Customer or Priority they pick the option."));
         add(commands);

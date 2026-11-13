@@ -62,19 +62,10 @@ All taken in headless Chromium against the running demo, 2x, Aura "Sunset Glass"
 
 ### WebSpeech add-on
 
-Nothing open from the demo against the `voice-engine-3.0` branch at `e3d75df` (2026-11-13):
+Nothing open from the demo against the `voice-engine-3.0` branch at `d1ab8e8` (2026-11-13):
 everything the demo found (server-only engines, `Recording`, `setContinuous`, end-listener docs,
 the Spring AI and E2E recipes, the Firefox wording, `bindKey`, guarded pointer capture, append to
-the value the user sees) has landed, and the demo uses it.
-
-Open after `e3d75df`:
-
-- **`phrases` with cloud recognition fails the session.** `speech.js` sets `recognition.phrases`
-  whenever the options have any, but Chrome supports contextual biasing only on the device and
-  raises `phrases-not-supported` otherwise (the explainer says so, and the user hit it with
-  `ANY`). The add-on knows `processLocally` at that point: set `phrases` only when it is true,
-  or drop them and restart on that error. The demo works around it by setting phrases only for
-  `ON_DEVICE_ONLY`.
+the value the user sees, phrases only on the device) has landed, and the demo uses it.
 
 The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actually ran, a
 `TRANSCRIBING` phase, transcription failure messages, duration limits) remain as listed in

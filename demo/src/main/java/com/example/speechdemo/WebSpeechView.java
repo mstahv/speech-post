@@ -60,11 +60,15 @@ public class WebSpeechView extends VerticalLayout {
     }};
     private final ReadAloudButton readAloud = new ReadAloudButton(form::summary);
     private final VoiceCommandBar commands = new VoiceCommandBar(form);
+    private SpokenGoalBar goalBar;
     private final SpeechSettingsDialog settings = new SpeechSettingsDialog(
             lang -> {
                 dictateSite.setLang(lang);
                 dictateProblem.setLang(lang);
                 readAloud.setLang(lang);
+                if (goalBar != null) {
+                    goalBar.setLang(lang);
+                }
             },
             readAloud::setVoice,
             this::applyEngine);
@@ -113,9 +117,10 @@ public class WebSpeechView extends VerticalLayout {
                 + "Friday\", or \"the Duo bakery oven again, same as last week, Monday is fine\"."));
         UiAssistant agent = assistant.getIfAvailable();
         if (agent != null) {
-            SpokenGoalBar bar = new SpokenGoalBar(agent);
-            bar.setEnabled(agent.isEnabled());
-            add(bar);
+            goalBar = new SpokenGoalBar(agent);
+            goalBar.setLang(settings.getLanguage());   // the same language as the other microphones
+            goalBar.setEnabled(agent.isEnabled());
+            add(goalBar);
             if (!agent.isEnabled()) {
                 add(disabledNote(agent.disabledReason()));
             }
@@ -219,6 +224,10 @@ public class WebSpeechView extends VerticalLayout {
                     button().click();
                 }
             });
+        }
+
+        void setLang(java.util.Locale lang) {
+            mic.setLang(lang);
         }
 
         @Override

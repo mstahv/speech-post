@@ -48,6 +48,9 @@ public class SpeechSettingsDialog extends Dialog {
             voice.setLanguage(e.getValue());
             onLanguage.accept(e.getValue());
         });
+        // The demo is in English. Without this the add-on would preselect the browser's locale,
+        // and a Finnish browser would have English speech recognized as Finnish.
+        language.setValue(Locale.US);
         voice.addValueChangeListener(e -> onVoice.accept(e.getValue()));
         engine.addValueChangeListener(e -> onEngine.accept(e.getValue()));
 

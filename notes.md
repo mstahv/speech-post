@@ -42,8 +42,8 @@
   Siri and Dictation" opt-in. Third parties conflict: addpipe deep dive (2025-04) "Safari can
   transcribe English speech without being connected to the internet"; addpipe SpeechAnalyzer
   article (2026-08-17) "does not work offline" on macOS 26, hardware unstated; textintoaudio
-  "on-device or on Apple's servers depending on language and device". **Open: test on a Mac
-  with Wi-Fi off (en-US, Dictation enabled).**
+  "on-device or on Apple's servers depending on language and device". Not tested locally; the
+  post states the source-code behaviour as fact (Matti, 2026-11-13).
 - Firefox: **shipped in Firefox 160 (160.0 released 2026-11-10)** with `processLocally`,
   `available()` and `install()` from the start; `phrases` accepted but without effect; Firefox
   for Android still none (bugzil.la/1244242). Source: MDN browser-compat-data

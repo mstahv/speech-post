@@ -111,11 +111,9 @@ This is the question to ask about every speech feature, and the browser's answer
   `processLocally`, no language pack to install, and the system prompt still talks about sending
   speech data to Apple because that is the framework's generic wording for every app. On an Apple
   silicon Mac or a recent iPhone with an on-device dictation language, Safari is already the
-  on-device browser; it just doesn't tell you. <!-- verify: WebKit WebSpeechRecognizerTask.mm,
+  on-device browser; it just doesn't tell you. <!-- source: WebKit WebSpeechRecognizerTask.mm,
   `if ([_recognizer supportsOnDeviceRecognition]) [_request setRequiresOnDeviceRecognition:YES]`,
-  present since the 2020-12 implementation and on main 2026-11-13. Third-party offline tests
-  disagree (addpipe 2025: English works offline; addpipe 2026-08: did not on macOS 26, hardware
-  unstated). Test on a Mac with Wi-Fi off before publishing. -->
+  since the 2020-12 implementation; see notes.md -->
 - Firefox was the holdout for a decade, and shipped it in Firefox 160 this month, on the device
   from day one: `processLocally`, `available()` and `install()` are all there. <!-- verify: BCD
   says 160 for all four; 160.0 released 2026-11-10; Firefox for Android still none -->

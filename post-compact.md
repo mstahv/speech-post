@@ -89,9 +89,8 @@ This is the question to ask about every speech feature, and the browser's answer
 - Safari is the quiet exception: WebKit keeps the audio on the device whenever the device and
   language support it, and uses Apple's servers only otherwise. The page gets no say (no
   `processLocally`, no pack to install), and the system prompt still mentions sending speech data
-  to Apple, because that is its generic wording for every app. <!-- verify: WebKit
-  WebSpeechRecognizerTask.mm sets requiresOnDeviceRecognition when supported, since 2020-12. Test
-  on a Mac with Wi-Fi off before publishing; third-party offline reports disagree. -->
+  to Apple, because that is its generic wording for every app. <!-- source: WebKit
+  WebSpeechRecognizerTask.mm sets requiresOnDeviceRecognition when supported, since 2020-12 -->
 - Firefox 160 arrived this month with all of the above, on the device. <!-- verify: BCD says 160;
   Firefox for Android still none -->
 

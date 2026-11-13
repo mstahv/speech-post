@@ -190,7 +190,10 @@ public class WebSpeechView extends VerticalLayout {
             super(assistant, "Fill in", GOAL);
             setPlaceholder("Say or type what the work order is about");
             setClearPromptOnSuccess(false);
-            DictationButton mic = new DictationButton(getPromptField()) {{
+            // One request at a time: listening ends at the first pause, and the goal runs.
+            RecognitionOptions oneSentence = RecognitionOptions.builder()
+                    .continuous(false).interimResults(true).cancelSpeechOnStart(true).build();
+            DictationButton mic = new DictationButton(getPromptField(), oneSentence) {{
                 setAppend(false);
                 setIconOnly(true);
                 setTexts("Say it", "Listening");
@@ -199,7 +202,8 @@ public class WebSpeechView extends VerticalLayout {
             }};
             getPromptField().setSuffixComponent(mic);
             mic.getRecognition().addEndListener(transcript -> {
-                if (!getPromptField().getValue().isBlank()) {
+                if (transcript != null && !transcript.isBlank()) {
+                    getPromptField().setValue(transcript);
                     button().click();
                 }
             });

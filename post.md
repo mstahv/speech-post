@@ -160,13 +160,29 @@ user stops talking, the sentence runs as a goal: the agent inspects the form, fi
 it can, and leaves the rest alone.
 
 ```java
-AiGoalBar bar = new AiGoalBar(assistant, "Fill in",
-        "Fill in the work order on screen from this description: \"%s\". "
-      + "Set only the fields it gives a value for; do not save.");
-DictationButton mic = new DictationButton(bar.getPromptField());
-bar.getPromptField().setSuffixComponent(mic);
-mic.getRecognition().addEndListener(text -> bar.run());
+class SpokenGoalBar extends AiGoalBar {
+    SpokenGoalBar(UiAssistant assistant) {
+        super(assistant, "Fill in",
+              "Fill in the work order on screen from this description: \"%s\". "
+            + "Set only the fields it gives a value for; do not save.");
+        // one sentence: listening ends at the first pause, and the goal runs
+        DictationButton mic = new DictationButton(getPromptField(),
+                RecognitionOptions.builder().continuous(false).interimResults(true).build());
+        getPromptField().setSuffixComponent(mic);
+        mic.getRecognition().addEndListener(text -> {
+            getPromptField().setValue(text);
+            button().click();
+        });
+    }
+}
 ```
+
+In the demo, "Borealis Dairy, cooling unit tripping, urgent, book it for next Friday" fills the
+customer, the description, the priority and the date in about ten seconds, and leaves the Save
+button alone. (In draiv's own prototype this is one property, `draiv.ai.voice-input=true`, but the
+hand-wired version shows there is no magic.)
+
+<!-- screenshot: check-agent-filled.png, the form after the spoken goal -->
 
 This is the mixed mode in its simplest form. Nothing about it is voice-specific on the agent side:
 the spoken sentence is just a typed one, visible in the field, logged like any other, and the user

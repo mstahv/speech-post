@@ -52,7 +52,24 @@
   gap 7). The demo does it in `WebSpeechView.transcribe`. A `Recording` parameter object, or at
   least a documented snippet in the README, would help.
 
+- `new DictationButton(field)` is continuous by default: it listens until tapped again. For
+  "say one request" (a goal bar, a search box) you want `continuous(false)`, so a pause ends the
+  session and the request runs. First version of the demo had the default and the goal never ran
+  in the headless test. Worth a sentence in the README, or a `DictationButton.oneSentence(field)`
+  factory / `setContinuous(boolean)` on the button.
+- The `end` listener runs *after* the live target's final value is set on the server (checked:
+  `SpeechRecognition` sets the value, then fires end listeners), so `getPromptField().getValue()`
+  is usable there. Not documented; the javadoc of `addEndListener` could say so.
+- Headless Chromium with a fake `SpeechRecognition` works out of the box for E2E tests, as long
+  as the fake fires `end` (non-continuous) or the test taps the button again (continuous).
+
 ### draiv (PR #86 dictation, PR #87 realtime)
+
+- Verified in the demo against the real OpenAI API (issue #85 noted neither prototype had been):
+  the hand-wired dictation → `AiGoalBar` path fills the work order in ~10 s with gpt-5 at minimal
+  reasoning (inspect, two `list_capabilities`, one `apply_many`), and a realtime session mints
+  with the chat tool catalogue as functions. The WebRTC call itself needs a real microphone and
+  was not exercised headless.
 
 - The demo's `SpokenGoalBar` runs the goal with `button().click()` from the add-on's end listener.
   A public `run()` on `AbstractAssistLauncher` would make "run when the user stops talking"

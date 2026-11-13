@@ -90,7 +90,16 @@ Found after `014840d`, while adding the voice command bar:
   motivation ("Firefox has no SpeechRecognition") want rewording before 3.0.0: the fallback is for
   Firefox for Android, locked-down Chromium builds, and the "never the vendor's cloud" policy.
 
-Still open after `014840d`: the three above. The memo-2 items the demo did not touch
+- Latent, same family as a demo bug: with a live target and `append = true`, the server's base
+  for the final `setValue` is the server-side value at `begin()` (`liveBase`), while the browser
+  joins onto the field's actual `original`. If the user edited the field and the session starts
+  without a blur (a keyboard trigger, or a trigger that doesn't take focus, e.g. in Safari where
+  buttons don't focus on click), the server's value is stale and the final value differs from
+  what the user saw during dictation. The browser could send `original` with the `start` event
+  and the server use that as the base. (The demo hit the same thing in its own append logic and
+  fixed it with `ValueChangeMode.LAZY`.)
+
+Still open after `014840d`: the four above. The memo-2 items the demo did not touch
 (tap-or-hold trigger, which engine actually ran, a `TRANSCRIBING` phase, transcription failure
 messages, duration limits) remain as listed in `voice-engine-3-memo-2.md`.
 

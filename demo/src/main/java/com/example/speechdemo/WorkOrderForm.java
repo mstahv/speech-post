@@ -12,6 +12,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -46,6 +47,12 @@ public class WorkOrderForm extends FormLayout {
         problem.setMinHeight("8em");
         problem.setPlaceholder("What is wrong, and what was done about it");
         parts.setPlaceholder("e.g. 2 x fuse 10 A, thermostat");
+        // Speech can land in a field that still has the focus (F8), so the server must know what
+        // the user typed or cleared before that: the default mode only sends the value on blur.
+        // LAZY sends it after a short pause in typing, which is always before a spoken sentence ends.
+        site.setValueChangeMode(ValueChangeMode.LAZY);
+        problem.setValueChangeMode(ValueChangeMode.LAZY);
+        parts.setValueChangeMode(ValueChangeMode.LAZY);
         scheduled.setValue(LocalDate.now().plusDays(1));
         save.addThemeVariants(ButtonVariant.PRIMARY);
 

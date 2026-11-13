@@ -87,7 +87,13 @@ Open after `d1ab8e8`:
   search box with a microphone needs it. Until then, draiv's own voice-input bar (PR #86)
   should do the same inside `AiGoalBar`.
 
-The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actually ran, a
+- **Tap-or-hold on a toggle trigger** (memo-2 item 4) came up again: the goal bar's microphone
+  should start on the press, stay on after a short tap, and stop on release after a longer press.
+  The demo does it with ~25 lines of JS over the add-on's TOGGLE binding (start on pointerdown,
+  swallow the trailing click, stop on pointerup when held over 400 ms). `TriggerMode.TAP_OR_HOLD`
+  in `bindTrigger` would make that the default for a field's microphone.
+
+The memo-2 items the demo did not touch (which engine actually ran, a
 `TRANSCRIBING` phase, transcription failure messages, duration limits) remain as listed in
 `voice-engine-3-memo-2.md`.
 

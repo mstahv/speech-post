@@ -205,14 +205,20 @@ public class WebSpeechView extends VerticalLayout {
                 Set only the fields it gives a value for. Do not save the order: the user \
                 checks it and saves it.""";
 
+        private static final String DICTATED_NOTE = " (The description was dictated through speech "
+                + "recognition, so a word or a name may be misheard: interpret it leniently and match "
+                + "names approximately.)";
+
         private final DictationButton mic = new DictationButton(getPromptField()) {{
             setAppend(false);
             setIconOnly(true);
-            setTexts("Say it", "Listening, tap to finish");
+            setTexts("Say it: tap to listen until tapped again, hold to talk", "Listening, tap to finish");
             addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
             setActiveVariants();
         }};
         private boolean running;
+        /** What the last dictation produced, to tell the agent the text came from speech. */
+        private String dictated;
 
         SpokenGoalBar(UiAssistant assistant) {
             super(assistant, "Fill in", GOAL);
@@ -222,10 +228,22 @@ public class WebSpeechView extends VerticalLayout {
             SpeechEventLog.report("Agent request", mic.getRecognition());
             // The prompt already has its final value when the end listener runs.
             mic.getRecognition().addEndListener(text -> {
+                dictated = text == null || text.isBlank() ? null : getPromptField().getValue();
                 if (!running && !getPromptField().getValue().isBlank()) {
                     button().click();
                 }
             });
+        }
+
+        /** A dictated request carries a note for the agent; an edited one does not. */
+        @Override
+        protected String resolveGoal() {
+            String goal = super.resolveGoal();
+            if (dictated != null && dictated.equals(getPromptField().getValue())) {
+                goal += DICTATED_NOTE;
+            }
+            org.slf4j.LoggerFactory.getLogger("speech.goal").info("goal: {}", goal);
+            return goal;
         }
 
         void setLang(java.util.Locale lang) {
@@ -249,6 +267,30 @@ public class WebSpeechView extends VerticalLayout {
             getElement().executeJs("""
                     const prompt = $0, mic = $1, button = $2;
                     const listening = () => /Listening/.test(mic.getAttribute('aria-label') || mic.textContent || '');
+                    // Tap or hold on the microphone (the add-on binds a plain toggle): listening
+                    // starts on the press; a short tap leaves it on until the next tap, a longer
+                    // press is push-to-talk and stops on release. The press does the toggling, so
+                    // the browser's own click after the release is swallowed.
+                    let pressedAt = 0, synthetic = false, swallowUntil = 0;
+                    const toggle = () => { synthetic = true; try { mic.click(); } finally { synthetic = false; } };
+                    mic.addEventListener('pointerdown', (e) => {
+                      if (e.button !== 0 || listening() || mic.hasAttribute('disabled')) { pressedAt = 0; return; }
+                      pressedAt = Date.now();
+                      try { mic.setPointerCapture(e.pointerId); } catch (ignored) { }
+                      toggle();
+                    });
+                    mic.addEventListener('pointerup', () => {
+                      if (!pressedAt) { return; }
+                      if (Date.now() - pressedAt > 400) { toggle(); }   // held: push-to-talk ends here
+                      pressedAt = 0;
+                      swallowUntil = Date.now() + 300;   // only the click that follows this release
+                    });
+                    mic.parentElement.addEventListener('click', (e) => {
+                      if (mic.contains(e.target) && !synthetic && Date.now() < swallowUntil) {
+                        swallowUntil = 0;
+                        e.stopPropagation();
+                      }
+                    }, true);
                     prompt.addEventListener('keydown', (e) => {
                       if (e.key === 'Enter' && listening()) { e.stopPropagation(); e.preventDefault(); mic.click(); }
                     });

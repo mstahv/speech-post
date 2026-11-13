@@ -238,7 +238,9 @@ class SpokenGoalBar extends AiGoalBar {
 
 In the demo, "Borealis Dairy, cooling unit tripping, urgent, book it for next Friday" fills the
 customer, the description, the priority and the date in about ten seconds, and leaves the Save
-button alone. (In draiv's own prototype this is one property, `draiv.ai.voice-input=true`, but the
+button alone. One small thing worth copying: when the text came from the microphone, the goal
+says so, and asks the agent to match names approximately. A recognizer will hear "Borealis" as
+"Boreal is" now and then; a language model shrugs that off if told to. (In draiv's own prototype this is one property, `draiv.ai.voice-input=true`, but the
 hand-wired version shows there is no magic.)
 
 ![After the spoken request: customer Borealis Dairy, description, priority Urgent and next Friday's date are filled in; the request is still visible in the goal bar's prompt field.](screenshots/web-speech-agent.png)

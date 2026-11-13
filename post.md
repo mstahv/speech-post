@@ -1,7 +1,8 @@
 # Talking to your Vaadin app: three ways to add speech, and which one wins
 
-<!-- Draft 1, 2026-11-13. Target: vaadin.com/blog. ~2,300 words. Code is from the demo app in
-     demo/. Lines marked "verify" carry a claim to check before publishing. -->
+<!-- Draft 1, 2026-11-13. Author: Matti Tahvonen. Target: vaadin.com/blog. Code is from the demo
+     app in demo/. Lines marked "verify" carry a claim to check before publishing. A shorter
+     cut of the same post is in post-compact.md. -->
 
 For a long time, talking to software was something you did on a phone, in a car, or because you
 had to. Dictation was a feature for people who couldn't type, voice control a feature for people who
@@ -19,7 +20,7 @@ day one. <!-- verify: Firefox 160.0, 2026-11-10 --> For the first time, every ma
 turn speech into text, and increasingly without sending the audio anywhere. That changes the
 calculation for a web application in a way it didn't last year.
 
-We think two things follow for business applications, the kind most Vaadin developers build:
+I think two things follow for business applications, the kind most Vaadin developers build:
 
 1. **Voice input will spread beyond accessibility.** Not as a replacement for the GUI, but as a
    second way in. People will keep clicking and typing where that is precise and quick, and talk
@@ -31,12 +32,12 @@ We think two things follow for business applications, the kind most Vaadin devel
    have.
 
 This post is about the plumbing for that: how to get speech into and out of a Vaadin application
-today, what each option costs, and where we think it is heading. There are three ways, and they are
-not competitors so much as layers. We built a small demo application that does all three to the
+today, what each option costs, and where I think it is heading. There are three ways, and they are
+not competitors so much as layers. I built a small demo application that does all three to the
 same screen, a field-service work order, and the screenshots and code below come from it.
 
 ![The demo's work order being filled in by voice: the realtime model has set the customer, the address, the description and the priority, and is answering.](screenshots/realtime-conversation.png)
-*The same work order, filled in by talking to it. We'll get to how.*
+*The same work order, filled in by talking to it. I'll get to how.*
 
 ## 1. Let the operating system do it
 
@@ -136,7 +137,7 @@ site.setSuffixComponent(new DictationButton(site) {{
 }});
 ```
 
-Where the audio goes is one option, and it is the one we expect every serious application to set:
+Where the audio goes is one option, and it is the one I expect every serious application to set:
 
 ```java
 RecognitionOptions.builder()
@@ -217,7 +218,7 @@ handful of verbs and falls apart on the sentence a human actually says.
 
 What changed is that the text can now go to a language model that *operates the UI*. In the demo,
 the same `DictationButton` sits in the prompt field of a goal bar from
-[draiv](https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai), our
+[draiv](https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai), Vaadin's
 experiment in letting agents drive Vaadin apps through their server-side component tree. When the
 user stops talking, the sentence runs as a goal: the agent inspects the form, fills in the fields
 it can, and leaves the rest alone.
@@ -386,12 +387,12 @@ flowchart LR
 | Cost per use | Nothing | Nothing (or a transcription call) | Tens of cents a minute |
 | Lock-in | None | A W3C API | One vendor's protocol |
 
-## Where we think this goes
+## Where I think this goes
 
-Our bet, for the applications Vaadin is used for, is on the middle row, and on the on-device
+My bet, for the applications Vaadin is used for, is on the middle row, and on the on-device
 column of it.
 
-The realtime models are the most impressive thing in this post, and we expect to keep using them
+The realtime models are the most impressive thing in this post, and I expect to keep using them
 where conversation is the point. But most of what a business application needs from voice is not
 conversation. It is a sentence, understood, acted on, and shown. Recognition on the device is
 already fast enough for that, improves with every browser release, costs nothing per request, and
@@ -427,5 +428,5 @@ work without one.
 The WebSpeech add-on 3.0 is in the Directory <!-- verify at publish: link to the released 3.0.0 -->,
 and draiv is an open experiment at
 [github.com/vaadin/draiv-experiment](https://github.com/vaadin/draiv-experiment). If you are
-building something voice-shaped on Vaadin, we would like to hear what you are running into; the
+building something voice-shaped on Vaadin, I would like to hear what you are running into; the
 findings register in that repository is where the gaps go.

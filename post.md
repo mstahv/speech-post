@@ -142,7 +142,6 @@ Where the audio goes is one option, and it is the one we expect every serious ap
 RecognitionOptions.builder()
         .engine(RecognitionEngine.PREFER_ON_DEVICE)
         .lang(Locale.of("fi", "FI"))
-        .phrases(List.of("Borealis Dairy", "Cityline Properties"))  // bias towards your vocabulary
         .build();
 ```
 
@@ -171,7 +170,11 @@ replacement for the keyboard:
   sessions.
 - **The recognizer knows your vocabulary.** `phrases(...)` biases recognition towards the words
   on the screen: customer names, product codes, the column names of a grid. "Borealis Dairy" is
-  not a word the cloud model has heard often; your application can tell it to expect it.
+  not a word a general model has heard often; your application can tell it to expect it. One
+  catch: Chrome applies this only to on-device recognition (142+), and fails the session with
+  `phrases-not-supported` if you set it for the cloud path, so it goes together with
+  `ON_DEVICE_ONLY`. <!-- verify: observed in Chrome on 2026-11-13; Firefox 160 accepts phrases but
+  ignores them per BCD -->
 - **The same words can mean different things depending on where the user is.** The server knows
   which field has focus. In the demo, holding `F8` in the address field dictates the address;
   in the Priority field, *"urgent"* picks the option; in the date field, *"Friday"* becomes a
@@ -189,7 +192,8 @@ replacement for the keyboard:
 SpeechRecognition recognition = SpeechRecognition.create(this, RecognitionOptions.builder()
         .lang(Locale.ENGLISH)
         .continuous(false)
-        .phrases(VoiceCommands.vocabulary())   // customer names, priorities, the verbs
+        .engine(RecognitionEngine.ON_DEVICE_ONLY)
+        .phrases(VoiceCommands.vocabulary())   // customer names, priorities, the verbs (on-device only)
         .build());
 recognition.bindTrigger(holdButton, TriggerMode.HOLD);   // starts in the browser, no round trip
 recognition.bindKey(Key.F8, TriggerMode.HOLD);           // or while F8 is held, anywhere on the page

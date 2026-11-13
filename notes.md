@@ -67,6 +67,15 @@ everything the demo found (server-only engines, `Recording`, `setContinuous`, en
 the Spring AI and E2E recipes, the Firefox wording, `bindKey`, guarded pointer capture, append to
 the value the user sees) has landed, and the demo uses it.
 
+Open after `e3d75df`:
+
+- **`phrases` with cloud recognition fails the session.** `speech.js` sets `recognition.phrases`
+  whenever the options have any, but Chrome supports contextual biasing only on the device and
+  raises `phrases-not-supported` otherwise (the explainer says so, and the user hit it with
+  `ANY`). The add-on knows `processLocally` at that point: set `phrases` only when it is true,
+  or drop them and restart on that error. The demo works around it by setting phrases only for
+  `ON_DEVICE_ONLY`.
+
 The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actually ran, a
 `TRANSCRIBING` phase, transcription failure messages, duration limits) remain as listed in
 `voice-engine-3-memo-2.md`.

@@ -25,8 +25,9 @@ import java.util.Locale;
  * changes on the form.
  *
  * <p>Everything here is the application's choice, per session: the language, the engine (where
- * the audio goes), and the vocabulary the recognizer is biased towards. None of that is available
- * to the operating system's dictation, which only knows it is typing into a text field.
+ * the audio goes), and, on the device, the vocabulary the recognizer is biased towards. None of
+ * that is available to the operating system's dictation, which only knows it is typing into a
+ * text field.
  */
 public class VoiceCommandBar extends HorizontalLayout {
 
@@ -39,8 +40,7 @@ public class VoiceCommandBar extends HorizontalLayout {
                 .lang(Locale.ENGLISH)                     // the commands are English, whatever the UI locale
                 .continuous(false)
                 .interimResults(false)                    // only the final text, only to the server
-                .phrases(VoiceCommands.vocabulary())      // bias: customer names, priorities, verbs
-                .build());
+                .build());                                // phrases: see setEngine
         recognition.bindTrigger(hold, TriggerMode.HOLD);  // listens while held; Escape aborts
         recognition.bindKey(Key.F8, TriggerMode.HOLD);     // the same, with F8 held anywhere on the page
         recognition.setInterimResultsToServer(false);
@@ -76,9 +76,18 @@ public class VoiceCommandBar extends HorizontalLayout {
         add(hold, hint, outcome);
     }
 
-    /** Where the audio goes, decided by the application. */
+    /**
+     * Where the audio goes, decided by the application. Contextual biasing (the customer names,
+     * the priorities, the verbs) goes with it: Chrome applies {@code phrases} only to on-device
+     * recognition and fails the session with PHRASES_NOT_SUPPORTED otherwise, so the vocabulary is
+     * set only when the audio is guaranteed to stay on the device.
+     */
     public void setEngine(RecognitionEngine engine) {
-        recognition.setOptions(recognition.getOptions().toBuilder().engine(engine).build());
+        boolean onDevice = engine == RecognitionEngine.ON_DEVICE_ONLY;
+        recognition.setOptions(recognition.getOptions().toBuilder()
+                .engine(engine)
+                .phrases(onDevice ? VoiceCommands.vocabulary() : java.util.List.of())
+                .build());
     }
 
     @Override

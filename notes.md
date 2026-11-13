@@ -91,8 +91,9 @@ messages, duration limits) remain as listed in `voice-engine-3-memo-2.md`.
   while the key is missing) without subclassing for `getContent().setEnabled(false)`. The demo
   does that; `AiGoalBar implements HasEnabled` would be the fix.
 - `AiGoalBar` aligned its button to the END of the row, so under Aura (fields 44 px, buttons
-  36 px) the button hung below the field's top edge. Fixed on branch `fix/goal-bar-alignment`
-  (centre, since the prompt has no label); the demo screenshots use the fixed library.
+  36 px) the button hung below the field's top edge. Fixed in PR #118 (merged 2026-11-13: centre, since the
+  prompt has no label; `BASELINE` was tried and lands the button at the field's top edge). The
+  demo needs a draiv-ai built from main after that merge.
 
 - Verified in the demo against the real OpenAI API (issue #85 noted neither prototype had been):
   the hand-wired dictation → `AiGoalBar` path fills the work order in ~10 s with gpt-5 at minimal

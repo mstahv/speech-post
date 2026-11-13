@@ -67,6 +67,14 @@ everything the demo found (server-only engines, `Recording`, `setContinuous`, en
 the Spring AI and E2E recipes, the Firefox wording, `bindKey`, guarded pointer capture, append to
 the value the user sees, phrases only on the device) has landed, and the demo uses it.
 
+Open after `d1ab8e8`:
+
+- **A bare language tag is silent in Safari.** `RecognitionOptions.lang(Locale.ENGLISH)` becomes
+  `lang="en"`; Safari then listens (the chime plays) but never delivers a result or an error.
+  `en-US` works. Worth a javadoc warning on `lang(...)`, or normalising a language-only locale to
+  a default region in the add-on, or at least an error when `end` comes without results in
+  Safari with a region-less tag.
+
 The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actually ran, a
 `TRANSCRIBING` phase, transcription failure messages, duration limits) remain as listed in
 `voice-engine-3-memo-2.md`.

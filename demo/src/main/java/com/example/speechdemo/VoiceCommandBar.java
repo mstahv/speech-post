@@ -34,12 +34,11 @@ public class VoiceCommandBar extends HorizontalLayout {
     private final Button hold = new Button("Hold to command", VaadinIcon.MICROPHONE.create());
 
     public VoiceCommandBar(WorkOrderForm form) {
-        // The same session settings as the dictation buttons, which work in every browser: Safari
-        // delivered nothing for a continuous=false, interimResults=false, lang="en" session while
-        // the field microphones worked. The session ends when the button is released anyway, and
-        // interim results stay in the browser.
+        // The same session settings as the dictation buttons, which work in every browser. Safari
+        // delivered nothing for lang="en" (Locale.ENGLISH, no region) and works with "en-US"; the
+        // session ends when the button is released anyway, and interim results stay in the browser.
         recognition = SpeechRecognition.create(this, RecognitionOptions.builder()
-                .lang(Locale.US)                          // the commands are English, whatever the UI locale
+                .lang(Locale.US)                          // a full tag: Safari is silent with a bare "en"
                 .continuous(true)
                 .interimResults(true)
                 .phrases(VoiceCommands.vocabulary())      // bias: customer names, priorities, verbs

@@ -39,10 +39,8 @@ also show as notifications. Reload the page after opening the console; the wrapp
 place before the add-on loads.
 
 Safari notes from the field: recognition goes through Apple's servers and needs Siri or
-Dictation enabled in System Settings. A session with `continuous=false`, `interimResults=false`
-and `lang="en"` produced nothing in Safari while the field microphones (continuous, interim
-results, the browser's language) worked, so the command bar now uses the latter settings too.
-<!-- verify in Safari after this change; the event log tells which of the three it was -->
+Dictation enabled in System Settings. With `lang="en"` (a language without a region) Safari
+listened but never delivered a result; `en-US` works. Use full language tags.
 
 ## Screenshots wanted for the post
 

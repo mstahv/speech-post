@@ -334,6 +334,13 @@ you fix it with a click. The browsers are moving the same way: on-device recogni
 now in Firefox, and offline recognition and contextual biasing in the specification work.
 <!-- verify: WebAudio/web-speech-api PRs 157/159 -->
 
+Language is the honest exception. On-device recognition covers the big languages first, and a
+user who has to speak the application's language rather than their own has a much nicer time
+with a realtime model: it takes the sentence in whatever language it came in, and asks when it
+didn't catch something. The browsers' language lists grow with every release, though, and the
+policy is per field, so offer the languages your users actually speak, on the device where the
+pack exists, and let the rest fall back.
+
 So, for a new Vaadin application in 2026:
 
 1. **Make it accessible.** Labels on everything. The operating system's voice control is then

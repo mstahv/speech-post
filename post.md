@@ -402,6 +402,14 @@ nearly everything the realtime model gives you, with text in the middle that you
 edit and test. The one thing you lose, the model asking back, is worth a lot less in a UI that
 already shows what happened and lets you fix it with a click.
 
+Language is the honest exception. On-device recognition covers the big languages first, and a
+user who has to speak the application's language rather than their own, with an accent the
+recognizer wasn't trained on, has a much nicer time with a realtime model: it takes the sentence
+in whatever language it came in, and asks when it didn't catch something. The browsers' language
+lists grow with every release, though, and the policy is per field, so there is no reason to wait
+for the whole world: offer the languages your users actually speak, on the device where the pack
+exists, and let the rest fall back.
+
 The trajectory of the browser API points the same way: on-device recognition shipped in Chrome,
 Firefox arrived this month with on-device recognition built in, and the specification work
 now includes offline recognition and contextual biasing. <!-- verify: WebAudio/web-speech-api PRs

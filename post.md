@@ -98,7 +98,11 @@ This is the question to ask about every speech feature, and the browser's answer
 - Since Chrome 139 (and Edge on the same engine) a page can ask for **on-device recognition**
   with `processLocally = true`, check whether a language pack is installed with
   `SpeechRecognition.available()`, and trigger the download with `install()`. The audio never
-  leaves the machine, it works offline, and it is fast. <!-- verify: Chrome 139 as the first
+  leaves the machine, it works offline, and it is fast. Note the word *ask*: without the hint,
+  Chrome keeps sending the audio to Google even on a machine that could do it locally. With it,
+  the first request downloads the language pack (you can watch it appear under
+  `chrome://components`), and from then on recognition stays on the device. <!-- verify: observed
+  on 2026-11-13 with the demo's "Can this device do it offline?" button --> <!-- verify: Chrome 139 as the first
   stable with processLocally; per chrome-ai-dev-preview-discuss, not an official release note -->
 - Safari's `webkitSpeechRecognition` still goes to Apple's servers, even on macOS 26 where
   Apple's own apps use the new on-device SpeechAnalyzer. <!-- verify: addpipe test, Aug 2026 -->

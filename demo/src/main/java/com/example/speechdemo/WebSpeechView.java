@@ -81,7 +81,9 @@ public class WebSpeechView extends VerticalLayout {
                 + "system's dictation cannot do for it. Note that the first three involve no "
                 + "language model: the browser turns speech into text, and plain application "
                 + "code acts on it, so a command has to be said the way the code expects. Only "
-                + "the fourth, the agent, takes a free-form sentence."));
+                + "the fourth, the agent, takes a free-form sentence. Everything on this page "
+                + "listens for US English, whatever your browser's language (Settings changes "
+                + "it for the microphones, the commands stay English)."));
         add(new TryList());
 
         form.getSite().setSuffixComponent(dictateSite);

@@ -21,6 +21,10 @@ so when it doesn't). On-device recognition: Chrome/Edge 139+ and Firefox 160+, n
 add-on can record and let the server transcribe for a browser without the API; this demo leaves
 that out to keep the code small.
 
+Language: the demo is hard-wired to US English everywhere (the browser microphones, the
+commands, the agent, the realtime model), whatever the browser or OS language is. Page 2's
+Settings can switch the microphones' language; the commands and the agents stay English.
+
 ## Pages
 
 | Route | What to try | Code |

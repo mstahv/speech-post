@@ -51,7 +51,8 @@ public class RealtimeView extends VerticalLayout {
                 + "operates the form through the inspect/apply tools of ");
         intro.add(new Anchor("https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai",
                 "draiv"), new Span(", our experiment in letting agents drive Vaadin apps through "
-                + "their server-side component tree, the same tools a typed request uses."));
+                + "their server-side component tree, the same tools a typed request uses. "
+                + "The model is told to speak English."));
         add(intro);
 
         talk = new RealtimeVoiceButton(sessions, INSTRUCTIONS, this::onState, this::heard);

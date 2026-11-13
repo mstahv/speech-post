@@ -18,7 +18,9 @@ public class WelcomeView extends VerticalLayout {
         setMaxWidth("48em");
         add(new H2("The same screen, three ways to talk to it"));
         add(new Paragraph("Every page in this demo shows the same field-service work order. "
-                + "What differs is how speech gets in and out of it."));
+                + "What differs is how speech gets in and out of it. The demo is hard-wired to "
+                + "US English throughout: speak English, whatever language your browser or "
+                + "operating system is in."));
         add(new UnorderedList(
                 item(OsDictationView.class, "The operating system's dictation and voice control",
                         "Nothing in the app knows about speech. macOS, Windows, iOS and Android type "

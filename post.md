@@ -236,6 +236,7 @@ class SpokenGoalBar extends AiGoalBar {
         super(assistant, "Fill in",
               "Fill in the work order on screen from this description: \"%s\". "
             + "Set only the fields it gives a value for; do not save.");
+        setChangeIndication(IndicationStyle.STICKY);   // mark what the agent changed until the user edits it
         DictationButton mic = new DictationButton(getPromptField());   // tap to listen, or hold to talk
         getPromptField().setSuffixComponent(mic);
         mic.getRecognition().finishBefore(button());   // a click mid-dictation finishes it first
@@ -252,7 +253,12 @@ says so, and asks the agent to match names approximately. A recognizer will hear
 hand-wired version shows there is no magic.)
 
 ![After the spoken request: customer Borealis Dairy, description, priority Urgent and next Friday's date are filled in; the request is still visible in the goal bar's prompt field.](screenshots/web-speech-agent.png)
-*The spoken sentence, visible in the prompt, and what the agent did with it. Save was left for the user.*
+*The spoken sentence, visible in the prompt, and what the agent did with it: every field it changed carries draiv's tint and a ✦ after the label, until the user edits it. Save was left for the user.*
+
+The marks on the four fields are draiv's: every component the agent writes to is tinted, with a
+✦ after its label, until the user next changes it by hand. (By default the field only glows for a
+moment; the demo turns on the lasting mark with one setter.) It is a small thing that does a lot
+of the work of the mixed mode: you glance at the form and know what the machine touched.
 
 This is the mixed mode in its simplest form. Nothing about it is voice-specific on the agent side:
 the spoken sentence is just a typed one, visible in the field, logged like any other, and the user

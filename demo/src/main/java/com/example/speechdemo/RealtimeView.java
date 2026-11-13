@@ -2,7 +2,10 @@ package com.example.speechdemo;
 
 import com.example.speechdemo.realtime.RealtimeSessions;
 import com.example.speechdemo.realtime.RealtimeVoiceButton;
+import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
+import com.vaadin.flow.automation.indication.ChangeIndication;
+import com.vaadin.flow.automation.indication.ChangeIndication.IndicationStyle;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -85,6 +88,13 @@ public class RealtimeView extends VerticalLayout {
     /** What the model heard, as a side channel: it acts on the audio, not on this text. */
     private void heard(String text) {
         transcript.add(new Paragraph("You: " + text));
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        // No launcher on this page to turn it on: mark what the voice model changes, lastingly.
+        ChangeIndication.setStyle(attachEvent.getUI(), IndicationStyle.STICKY);
     }
 
     @Override

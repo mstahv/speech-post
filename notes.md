@@ -64,7 +64,8 @@ All taken in headless Chromium against the running demo, 2x, Aura "Sunset Glass"
 - `web-speech-dictating.png`: a scripted fake `SpeechRecognition` dictating; the add-on's live
   target and phase listener are real.
 - `web-speech-agent.png`: the fake speech delivered the request, and draiv's text agent (gpt-5)
-  really filled the form.
+  really filled the form. The tint and ✦ on the four fields are draiv's `ChangeIndication`,
+  STICKY style (the demo sets it on the goal bar; the default FLASH fades in a second).
 - `realtime-conversation.png`: **partly staged.** The form was filled through the real tool relay
   (`callTool('inspect')` then `callTool('apply_many')` on the button's `$server`), but the
   conversation state ("Hang up", "Answering…") and the "You:" transcript line were injected with

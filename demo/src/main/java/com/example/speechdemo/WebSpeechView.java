@@ -3,6 +3,7 @@ package com.example.speechdemo;
 import com.vaadin.draiv.ai.ui.AiGoalBar;
 import com.vaadin.draiv.ai.ui.UiAssistant;
 import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.automation.indication.ChangeIndication.IndicationStyle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
@@ -224,6 +225,9 @@ public class WebSpeechView extends VerticalLayout {
             super(assistant, "Fill in", GOAL);
             setPlaceholder("Say or type what the work order is about");
             setClearPromptOnSuccess(false);
+            // draiv marks every field the agent changed (a tint and a ✦ after the label) until
+            // the user edits it; the default is a one-shot glow.
+            setChangeIndication(IndicationStyle.STICKY);
             getPromptField().setSuffixComponent(mic);
             // Fill in while still listening: the add-on finishes the session first, so the
             // server has the text; Enter in the field does the same by itself.

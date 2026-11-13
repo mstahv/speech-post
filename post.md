@@ -168,6 +168,10 @@ replacement for the keyboard:
 - **The recognizer knows your vocabulary.** `phrases(...)` biases recognition towards the words
   on the screen: customer names, product codes, the column names of a grid. "Borealis Dairy" is
   not a word the cloud model has heard often; your application can tell it to expect it.
+- **The same words can mean different things depending on where the user is.** The server knows
+  which field has focus. In the demo, holding `F8` in the address field dictates the address;
+  in the Priority field, *"urgent"* picks the option; in the date field, *"Friday"* becomes a
+  date; with nothing focused, the words are a command. One microphone, context decides.
 - **Speech doesn't have to become text in a field at all.** The transcript is a string arriving in
   a listener on the server, and what happens next is ordinary application code. In the demo, a
   second microphone has no field: hold it (or hold `F8` anywhere on the page), say *"priority

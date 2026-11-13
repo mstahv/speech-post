@@ -92,7 +92,8 @@ public class WebSpeechView extends VerticalLayout {
                 + "recognizer is biased towards this screen's vocabulary (the customer names, the "
                 + "priorities, the verbs), and the language and the engine are the application's "
                 + "choice. Try \"priority urgent and customer Borealis\", \"book it for Friday\", "
-                + "\"mark done\", \"save\"."));
+                + "\"mark done\", \"save\". Context counts: hold F8 while you are in a field and the "
+                + "words go into that field; in Customer or Priority they pick the option."));
         add(commands);
 
         language.addValueChangeListener(e -> {

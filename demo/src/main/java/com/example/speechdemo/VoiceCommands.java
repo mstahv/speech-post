@@ -1,5 +1,7 @@
 package com.example.speechdemo;
 
+import com.vaadin.flow.component.Component;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
@@ -40,6 +42,44 @@ public final class VoiceCommands {
         words.addAll(List.of("priority", "customer", "book it for", "schedule", "mark done",
                 "parts", "save", "tomorrow", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"));
         return words;
+    }
+
+    /**
+     * What the words mean depends on where the user is. In a text field they are dictation into
+     * it; in the customer, priority or date field they pick the matching value; with nothing
+     * focused they are {@link #apply(String, WorkOrderForm) commands}.
+     */
+    public static List<String> applyInContext(String spoken, WorkOrderForm form) {
+        Component focused = form.getFocused();
+        String text = spoken.strip();
+        if (focused == form.getSite() || focused == form.getParts()) {
+            ((com.vaadin.flow.component.textfield.TextField) focused).setValue(text);
+            return List.of("into " + label(focused));
+        }
+        if (focused == form.getProblem()) {
+            String before = form.getProblem().getValue();
+            form.getProblem().setValue(before.isBlank() ? text : before + " " + text);
+            return List.of("appended to " + label(focused));
+        }
+        if (focused == form.getCustomer()) {
+            return List.of(applyOne("customer " + text.toLowerCase(Locale.ROOT), form));
+        }
+        if (focused == form.getPriority()) {
+            return List.of(applyOne("priority " + text.toLowerCase(Locale.ROOT), form));
+        }
+        if (focused == form.getScheduled()) {
+            return List.of(applyOne("book it for " + text.toLowerCase(Locale.ROOT), form));
+        }
+        if (focused == form.getCompleted()) {
+            boolean yes = text.toLowerCase(Locale.ROOT).matches("^(yes|done|completed|finished|check|true)$");
+            form.getCompleted().setValue(yes);
+            return List.of(yes ? "Marked as completed" : "Marked as not completed");
+        }
+        return apply(spoken, form);
+    }
+
+    private static String label(Component field) {
+        return field.getElement().getProperty("label", field.getClass().getSimpleName());
     }
 
     /** Applies what was said to the form. Returns one line per command saying what happened. */

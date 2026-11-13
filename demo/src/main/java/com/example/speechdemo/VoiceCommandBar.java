@@ -54,7 +54,7 @@ public class VoiceCommandBar extends HorizontalLayout {
                 return;
             }
             String heard = "Heard \"" + spoken.strip() + "\"";
-            outcome.setText(heard + " → " + String.join(", ", VoiceCommands.apply(spoken, form)));
+            outcome.setText(heard + " → " + String.join(", ", VoiceCommands.applyInContext(spoken, form)));
         });
         recognition.addErrorListener(error -> {
             if (error.code() != RecognitionErrorCode.ABORTED && error.code() != RecognitionErrorCode.NO_SPEECH) {
@@ -64,7 +64,8 @@ public class VoiceCommandBar extends HorizontalLayout {
 
         hold.addThemeVariants(ButtonVariant.PRIMARY);
         hold.setTooltipText("Hold and say e.g. \"priority urgent and customer Borealis\", "
-                + "\"book it for Friday\", \"mark done\", \"save\". F8 holds it from anywhere.");
+                + "\"book it for Friday\", \"mark done\", \"save\". F8 holds it from anywhere; "
+                + "in a field, the words go into that field.");
         Span hint = new Span("or hold F8");
         hint.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
         outcome.addClassNames(LumoUtility.FontSize.SMALL);
@@ -82,9 +83,14 @@ public class VoiceCommandBar extends HorizontalLayout {
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
         // A keyboard shortcut for push-to-talk: F8 held anywhere = Space held on the button, which
-        // the trigger binding already understands as "hold".
+        // the trigger binding already understands as "hold". The field that has focus keeps it, so
+        // the server knows where the words belong. Holding the button itself with the mouse takes
+        // the focus away first: the button is always a command.
         hold.getElement().executeJs("""
                 const button = this;
+                button.addEventListener('pointerdown', () => {
+                  if (document.activeElement && document.activeElement !== button) { document.activeElement.blur(); }
+                });
                 const forward = (type) => button.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true }));
                 document.addEventListener('keydown', (e) => {
                   if (e.key === 'F8' && !e.repeat) { e.preventDefault(); forward('keydown'); }

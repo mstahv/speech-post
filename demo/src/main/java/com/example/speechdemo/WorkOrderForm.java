@@ -1,5 +1,7 @@
 package com.example.speechdemo;
 
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Focusable;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -35,6 +37,7 @@ public class WorkOrderForm extends FormLayout {
     private final TextField parts = new TextField("Parts used");
     private final Checkbox completed = new Checkbox("Work completed");
     private final Button save = new Button("Save work order", e -> save());
+    private Component focused;
 
     public WorkOrderForm() {
         priority.setLabel("Priority");
@@ -51,6 +54,28 @@ public class WorkOrderForm extends FormLayout {
         add(problem, 2);
         add(priority, scheduled, parts, completed);
         add(save, 2);
+        track(customer);
+        track(site);
+        track(problem);
+        track(priority);
+        track(scheduled);
+        track(parts);
+        track(completed);
+    }
+
+    /** The server follows the focus, so speech can mean "into this field" when there is one. */
+    private <T extends Component & Focusable<T>> void track(T field) {
+        field.addFocusListener(e -> focused = field);
+        field.addBlurListener(e -> {
+            if (focused == field) {
+                focused = null;
+            }
+        });
+    }
+
+    /** The field the user is in, or {@code null}. */
+    public Component getFocused() {
+        return focused;
     }
 
     public ComboBox<String> getCustomer() {

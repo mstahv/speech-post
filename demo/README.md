@@ -6,11 +6,15 @@ One screen (a field-service work order), three ways to talk to it. Built for the
 ## Run
 
 ```bash
-# once: the WebSpeech add-on 3.0 (unreleased) and the draiv libraries into ~/.m2
-git clone -b voice-engine-3.0 https://github.com/parttio/addon-voice-engine.git && (cd addon-voice-engine && mvn install -DskipTests)
-(cd ../../ && ./mvnw -pl flow-automation-commons,flow-automation-components,flow-automation-ai,draiv,draiv-ai install -DskipTests)
-
 OPENAI_API_KEY=… mvn spring-boot:run        # http://localhost:8087/
+```
+
+The WebSpeech add-on (`org.parttio:web-speech:3.0.0`) comes from Maven Central and the draiv
+libraries, not released yet, as snapshots from Vaadin's pre-release repository (declared in
+`pom.xml`). To try a local draiv build instead, install it into `~/.m2` first:
+
+```bash
+(cd ../../ && ./mvnw -pl flow-automation-commons,flow-automation-components,flow-automation-ai,draiv,draiv-ai install -DskipTests)
 ```
 
 Without `OPENAI_API_KEY` the app runs, and pages 1 and 2 work (dictation, read aloud, on-device

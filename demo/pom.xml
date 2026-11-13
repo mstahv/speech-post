@@ -59,20 +59,19 @@
 
         <!--
             The Web Speech API for Vaadin Flow: SpeechRecognition / SpeechSynthesis and the
-            DictationButton & ReadAloudButton components. 3.0 is not released yet: build the
-            voice-engine-3.0 branch of parttio/addon-voice-engine with `mvn install` first.
+            DictationButton & ReadAloudButton components. Released on Maven Central.
         -->
         <dependency>
             <groupId>org.parttio</groupId>
             <artifactId>web-speech</artifactId>
-            <version>3.0.0-SNAPSHOT</version>
+            <version>3.0.0</version>
         </dependency>
 
         <!--
             draiv: lets an AI agent (text, or the realtime voice model) operate the live UI through
             inspect/apply/navigate tools. Only the AI parts of the demo use it. draiv-ai brings the
-            Spring AI OpenAI starter, which also provides the transcription model used as the
-            server-side fallback for browsers without speech recognition.
+            Spring AI OpenAI starter. Pre-release snapshots come from the Vaadin pre-release
+            repository below.
         -->
         <dependency>
             <groupId>com.vaadin</groupId>
@@ -91,6 +90,24 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <!-- draiv is not released yet; its snapshots are published to Vaadin's pre-release repository. -->
+    <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <repository>
+            <id>vaadin-prereleases</id>
+            <url>https://maven.vaadin.com/vaadin-prereleases</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
 
     <build>
         <plugins>

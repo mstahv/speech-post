@@ -115,7 +115,7 @@ Some are local, some are not; the API tells you which.
 
 ### From Java
 
-The [WebSpeech add-on](https://github.com/parttio/addon-voice-engine/tree/voice-engine-3.0) (the
+The [WebSpeech add-on](https://github.com/parttio/web-speech) (the
 3.0 rewrite of Voice Engine, by the Parttio collective) gives this a typed Java API that mirrors
 the browser's, plus ready-made components. The common case is one line:
 

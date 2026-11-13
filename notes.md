@@ -6,9 +6,13 @@
   realtime conversation (B, PR #87, branch `proto/voice-realtime`); comparison tables there.
 - `voice-engine-3-memo.md` and `voice-engine-3-memo-2.md` in the draiv repo root: what draiv
   needed from the add-on; most of it landed in the 3.0 draft.
-- WebSpeech add-on 3.0: branch `voice-engine-3.0` of parttio/addon-voice-engine, at commit
-  `014840d` (2026-11-13; renamed to `org.parttio:web-speech` in 2295733). Package
-  `org.vaadin.webspeech`. Not released; built locally as 3.0.0-SNAPSHOT.
+- WebSpeech add-on 3.0.0: https://github.com/parttio/web-speech (renamed from
+  addon-voice-engine; tag `v3.0.0`, released 2026-11-13 to Maven Central as
+  `org.parttio:web-speech`). Package `org.vaadin.webspeech`. The demo uses the release.
+- draiv snapshots for the demo: Vaadin's pre-release repository
+  (https://maven.vaadin.com/vaadin-prereleases, `0.0.1-alpha1-SNAPSHOT`). Published by the
+  manual `snapshot.yml` workflow; the copy there is from 2026-11-05 and predates #118 (goal
+  bar button alignment) and #119 (launchers implement HasEnabled), which the demo needs.
 - Pre-release post: https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai
   (Marc Englund, 2026-09-30). Mentions "realtime voice" and that Parempi was driven by voice.
 - Vaadin Create 2026: https://vaadin.com/vaadin-create-2026. Marc's session "Introducing Draiv:
@@ -62,7 +66,7 @@ All taken in headless Chromium against the running demo, 2x, Aura "Sunset Glass"
 
 ### WebSpeech add-on
 
-Nothing open from the demo against the `voice-engine-3.0` branch at `d32bcb7` (2026-11-13).
+Nothing open from the demo against the 3.0.0 release (2026-11-13).
 Everything the demo found has landed and the demo uses it: server-only engines, `Recording`,
 `setContinuous`, end-listener docs, the Spring AI and E2E recipes, the Firefox wording,
 `bindKey`, guarded pointer capture, append to the value the user sees, phrases only on the

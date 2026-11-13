@@ -75,6 +75,18 @@ Open after `d1ab8e8`:
   a default region in the add-on, or at least an error when `end` comes without results in
   Safari with a region-less tag.
 
+- **Acting on a live target mid-session.** With `setLiveTarget(field)` the words are in the
+  browser, and the server gets the value only at `end`. Any server-side action that reads the
+  field while the session is active sees the old value: in the demo, Fill in (or Enter) during
+  dictation made the goal bar say "Type what you want first" although the text was visibly
+  there. The demo now intercepts Enter in the field and clicks on the submit button in the
+  browser, stops the session first, and runs the action from the end listener. That is the
+  shape of a generic add-on feature: `recognition.finishBefore(submitButton)` (and Enter in the
+  live target by default): stop, wait for `end` to set the value on the server, then replay the
+  click or key event so the application's own handler runs with the value in place. Every
+  search box with a microphone needs it. Until then, draiv's own voice-input bar (PR #86)
+  should do the same inside `AiGoalBar`.
+
 The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actually ran, a
 `TRANSCRIBING` phase, transcription failure messages, duration limits) remain as listed in
 `voice-engine-3-memo-2.md`.

@@ -253,7 +253,8 @@ public class WebSpeechView extends VerticalLayout {
                       if (e.key === 'Enter' && listening()) { e.stopPropagation(); e.preventDefault(); mic.click(); }
                     });
                     button.parentElement.addEventListener('click', (e) => {
-                      if (e.target === button && listening()) { e.stopPropagation(); mic.click(); }
+                      // the click lands on the button's icon or text as often as on the button
+                      if (button.contains(e.target) && listening()) { e.stopPropagation(); mic.click(); }
                     }, true);
                     """, getPromptField().getElement(), mic.getElement(), button().getElement());
         }

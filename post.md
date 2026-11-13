@@ -7,12 +7,17 @@ For a long time, talking to software was something you did on a phone, in a car,
 had to. Dictation was a feature for people who couldn't type, voice control a feature for people who
 couldn't use a mouse, and the rest of us tolerated the occasional "Hey Siri" misfire.
 
-That is changing, and the change is not coming from the speech side. It is coming from the
-language-model side. Once an application has an agent behind it that understands *"book the
-Borealis job for Friday and mark it urgent"*, typing that sentence into a text field starts to feel
-like the slow way. Speech is simply the fastest way to get a sentence out of a human, at roughly
-150 words a minute against 40 for a good typist, and sentences are now something applications can
-act on.
+That is changing, from two directions at once. The louder one is the language-model side: once
+an application has an agent behind it that understands *"book the Borealis job for Friday and
+mark it urgent"*, typing that sentence into a text field starts to feel like the slow way. Speech
+is simply the fastest way to get a sentence out of a human, at roughly 150 words a minute against
+40 for a good typist, and sentences are now something applications can act on.
+
+The quieter one is the browser. The Web Speech API has been around since 2013 with one browser
+conspicuously missing, and this month Firefox 160 shipped it, with recognition on the device from
+day one. <!-- verify: Firefox 160.0, 2026-11-10 --> For the first time, every major browser can
+turn speech into text, and increasingly without sending the audio anywhere. That changes the
+calculation for a web application in a way it didn't last year.
 
 We think two things follow for business applications, the kind most Vaadin developers build:
 

@@ -50,6 +50,11 @@
   `api/SpeechRecognition.json` on main, 2026-11-13; release date from whattrainisitnow.com.
   Chrome: unprefixed `SpeechRecognition` + on-device 139, `phrases` 142. Safari: prefixed since
   14.1, no on-device members. caniuse.com was still showing Firefox as unsupported.
+- gpt-realtime languages: OpenAI's own docs publish no list. Microsoft's Voice Live API language
+  support page (learn.microsoft.com, 2026-09-24) lists 57 languages for gpt-realtime /
+  gpt-realtime-mini, "trained on 98 languages, OpenAI only lists the languages that exceeded
+  <50% word error rate"; Finnish, Swedish, Norwegian, Danish, Icelandic, Estonian included.
+  gpt-realtime-translate is separate: 70+ input languages, 13 output languages, no Finnish.
 - Realtime pricing (third-party summaries, verify on openai.com): gpt-realtime-2.1 audio $32 in /
   $64 out per 1M tokens; mini $10 / $20; roughly $0.15–0.20 per balanced minute; WebRTC session
   creation bills 15 s. Older `gpt-realtime` is what the demo uses by default.

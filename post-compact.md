@@ -334,12 +334,15 @@ you fix it with a click. The browsers are moving the same way: on-device recogni
 now in Firefox, and offline recognition and contextual biasing in the specification work.
 <!-- verify: WebAudio/web-speech-api PRs 157/159 -->
 
-Language is the honest exception. On-device recognition covers the big languages first, and a
-user who has to speak the application's language rather than their own has a much nicer time
-with a realtime model: it takes the sentence in whatever language it came in, and asks when it
-didn't catch something. The browsers' language lists grow with every release, though, and the
-policy is per field, so offer the languages your users actually speak, on the device where the
-pack exists, and let the rest fall back.
+Language is the honest exception, and I say this as a Finn speaking English to these things. A
+browser recognizer hears my accent and hands on a guess; a language model behind it is correcting
+a transcript it never heard. The realtime model hears the audio itself, gets the sentence right
+far more often, and asks when it didn't. It is also broad: OpenAI lists 57 languages in which
+gpt-realtime meets its quality bar, Finnish included, against the handful the browsers recognize
+on the device today. <!-- source: Azure Voice Live language support page, 2026-09; see notes.md -->
+The browsers' lists grow with every release, though, and the policy is per field, so offer the
+languages your users actually speak, on the device where the pack exists, and let the rest fall
+back.
 
 So, for a new Vaadin application in 2026:
 

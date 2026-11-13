@@ -402,13 +402,17 @@ nearly everything the realtime model gives you, with text in the middle that you
 edit and test. The one thing you lose, the model asking back, is worth a lot less in a UI that
 already shows what happened and lets you fix it with a click.
 
-Language is the honest exception. On-device recognition covers the big languages first, and a
-user who has to speak the application's language rather than their own, with an accent the
-recognizer wasn't trained on, has a much nicer time with a realtime model: it takes the sentence
-in whatever language it came in, and asks when it didn't catch something. The browsers' language
-lists grow with every release, though, and the policy is per field, so there is no reason to wait
-for the whole world: offer the languages your users actually speak, on the device where the pack
-exists, and let the rest fall back.
+Language is the honest exception, and I say this as a Finn speaking English to these things. A
+browser recognizer hears my accent, guesses a word, and hands the guess on; a language model
+behind it can fix some of that, but it is correcting a transcript it never heard. The realtime
+model hears the audio itself, and in my experience gets the sentence right far more often, and
+simply asks when it didn't. It is also broad: OpenAI lists 57 languages in which gpt-realtime
+meets its quality bar, Finnish and the other Nordic languages included, against the handful the
+browsers recognize on the device today. <!-- source: Azure Voice Live language support page,
+2026-09, quoting OpenAI's <50% WER list; see notes.md --> The browsers' lists grow with every
+release, though, and the policy is per field, so there is no reason to wait for the whole world:
+offer the languages your users actually speak, on the device where the pack exists, and let the
+rest fall back.
 
 The trajectory of the browser API points the same way: on-device recognition shipped in Chrome,
 Firefox arrived this month with on-device recognition built in, and the specification work

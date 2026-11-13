@@ -323,9 +323,11 @@ flowchart LR
 My bet, for the applications Vaadin is used for, is on the middle row, and on the on-device
 column of it.
 
-The realtime models are the most impressive thing in this post, and I expect to keep using them
-where conversation is the point. But most of what a business application needs from voice is not
-conversation. It is a sentence, understood, acted on, and shown. Recognition on the device is
+The realtime models are the most impressive thing in this post, and to be fair to them: if the
+token price doesn't matter and nothing stops the audio from going to a remote service, this is a
+remarkably smooth way to operate an application already today. I tried the demo in Finnish for
+the fun of it, and it just worked. But most of what a business application needs from voice is
+not conversation, and for many of them one of those constraints does bind. It is a sentence, understood, acted on, and shown. Recognition on the device is
 already fast enough for that, costs nothing per request, and leaves the audio where privacy
 officers want it. Put a capable text agent behind it and you get nearly everything the realtime
 model gives you, with text in the middle that you can log, show, edit and test. The one thing you
@@ -353,7 +355,9 @@ So, for a new Vaadin application in 2026:
    afternoon's work.
 3. **Put an agent behind the sentence** where the sentence is a request, not content. That is
    where draiv is heading.
-4. **Reach for realtime** for the hands-busy, eyes-busy, headset-wearing cases, and budget for it.
+4. **Reach for realtime** for the hands-busy, eyes-busy, headset-wearing cases, and wherever the
+   per-minute price and the audio leaving the building are not objections; then it is the
+   smoothest thing you can ship today.
 
 ## Try it
 

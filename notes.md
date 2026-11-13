@@ -55,6 +55,8 @@
   gpt-realtime-mini, "trained on 98 languages, OpenAI only lists the languages that exceeded
   <50% word error rate"; Finnish, Swedish, Norwegian, Danish, Icelandic, Estonian included.
   gpt-realtime-translate is separate: 70+ input languages, 13 output languages, no Finnish.
+  Tried in the demo 2026-11-13 (instructions "Speak Finnish", transcription hint fi): worked
+  well, form filled and questions asked back in Finnish, with the form's English option labels.
 - Realtime pricing (third-party summaries, verify on openai.com): gpt-realtime-2.1 audio $32 in /
   $64 out per 1M tokens; mini $10 / $20; roughly $0.15–0.20 per balanced minute; WebRTC session
   creation bills 15 s. Older `gpt-realtime` is what the demo uses by default.

@@ -33,7 +33,6 @@ public class VoiceCommandBar extends HorizontalLayout {
 
     private final SpeechRecognition recognition;
     private final Button hold = new Button("Hold to command", VaadinIcon.MICROPHONE.create());
-    private final Span outcome = new Span();
 
     public VoiceCommandBar(WorkOrderForm form) {
         recognition = SpeechRecognition.create(this, RecognitionOptions.builder()
@@ -48,16 +47,14 @@ public class VoiceCommandBar extends HorizontalLayout {
 
         recognition.addActiveChangeListener(active -> {
             hold.setText(active ? "Listening…" : "Hold to command");
-            if (active) {
-                outcome.setText("");
-            }
         });
         recognition.addEndListener(spoken -> {
             if (spoken == null || spoken.isBlank()) {
                 return;
             }
             String heard = "Heard \"" + spoken.strip() + "\"";
-            outcome.setText(heard + " → " + String.join(", ", VoiceCommands.applyInContext(spoken, form)));
+            Notification.show(heard + " → " + String.join(", ", VoiceCommands.applyInContext(spoken, form)),
+                    5000, Notification.Position.BOTTOM_START);
         });
         recognition.addErrorListener(error -> {
             if (error.code() != RecognitionErrorCode.ABORTED && error.code() != RecognitionErrorCode.NO_SPEECH) {
@@ -71,10 +68,9 @@ public class VoiceCommandBar extends HorizontalLayout {
                 + "in a field, the words go into that field.");
         Span hint = new Span("or hold F8 anywhere");
         hint.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
-        outcome.addClassNames(LumoUtility.FontSize.SMALL);
         setAlignItems(FlexComponent.Alignment.CENTER);
         setWrap(true);
-        add(hold, hint, outcome);
+        add(hold, hint);
     }
 
     /** Where the audio goes, decided by the application. */

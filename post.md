@@ -200,7 +200,7 @@ recognition.addEndListener(spoken -> outcome.setText(
         String.join(", ", VoiceCommands.apply(spoken, form))));   // "priority urgent" → Priority: Urgent
 ```
 
-![The voice command bar after "priority urgent and customer Borealis and book it for Friday": the outcome line lists Priority: Urgent, Customer: Borealis Dairy, Scheduled for Friday, and the form shows the three values.](screenshots/web-speech-command.png)
+![After "priority urgent and customer Borealis and book it for Friday": a notification lists Priority: Urgent, Customer: Borealis Dairy, Scheduled for Friday, and the form shows the three values.](screenshots/web-speech-command.png)
 *Speech as a command: no field, no model, a listener and some regular expressions.*
 
 None of this is exotic, which is the point. It is the same event-and-listener programming as a

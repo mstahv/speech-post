@@ -5,17 +5,20 @@ import com.vaadin.draiv.ai.ui.UiAssistant;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.springframework.beans.factory.ObjectProvider;
 import org.vaadin.webspeech.RecognitionEngine;
 import org.vaadin.webspeech.SpeechRecognition;
@@ -23,90 +26,71 @@ import org.vaadin.webspeech.SpeechSupport;
 import org.vaadin.webspeech.SpeechSynthesis;
 import org.vaadin.webspeech.TriggerMode;
 import org.vaadin.webspeech.ui.DictationButton;
-import org.vaadin.webspeech.ui.LanguageSelect;
 import org.vaadin.webspeech.ui.ReadAloudButton;
-import org.vaadin.webspeech.ui.VoiceSelect;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
- * The browser's Web Speech API through the WebSpeech add-on: dictation into the form, the order
- * read aloud, and a choice of where the recognition runs. At the bottom, the same recognition
- * feeds a spoken request to draiv's text agent, which fills in the form.
+ * The browser's Web Speech API through the WebSpeech add-on, arranged as the things only the
+ * application can do: a microphone in a field, speech as a command, reading back, and a spoken
+ * request to an agent. The settings (language, voice, where the audio goes) sit in a dialog.
  */
 @Route("web-speech")
 @PageTitle("Web Speech API")
 public class WebSpeechView extends VerticalLayout {
 
     private final WorkOrderForm form = new WorkOrderForm();
-    private final LanguageSelect language = new LanguageSelect();
-    private final VoiceSelect voice = new VoiceSelect();
-    private final Select<RecognitionEngine> engine = new Select<>("Recognize speech",
-            e -> applyEngine(), RecognitionEngine.ANY, RecognitionEngine.PREFER_ON_DEVICE,
-            RecognitionEngine.ON_DEVICE_ONLY);
     private final Span status = new Span();
 
-    private final DictationButton dictateProblem = new DictationButton(form.getProblem());
+    /** Push-to-talk in the address field: the spoken address replaces the value. */
     private final DictationButton dictateSite = new DictationButton(form.getSite()) {{
-        setTriggerMode(TriggerMode.HOLD);     // push-to-talk: listens while held
-        setAppend(false);                     // the spoken address replaces the value
+        setTriggerMode(TriggerMode.HOLD);
+        setAppend(false);
         setIconOnly(true);
-        setTexts("Hold to dictate", "Listening");
+        setTexts("Hold to dictate the address", "Listening");
+        addThemeVariants(ButtonVariant.TERTIARY);
+        setActiveVariants();
+    }};
+    /** Tap to dictate into the description, tap again to stop; the text is appended. */
+    private final DictationButton dictateProblem = new DictationButton(form.getProblem()) {{
+        setIconOnly(true);
+        setTexts("Dictate into the description", "Stop dictating");
         addThemeVariants(ButtonVariant.TERTIARY);
         setActiveVariants();
     }};
     private final ReadAloudButton readAloud = new ReadAloudButton(form::summary);
     private final VoiceCommandBar commands = new VoiceCommandBar(form);
+    private final SpeechSettingsDialog settings = new SpeechSettingsDialog(
+            lang -> {
+                dictateSite.setLang(lang);
+                dictateProblem.setLang(lang);
+                readAloud.setLang(lang);
+            },
+            readAloud::setVoice,
+            this::applyEngine);
 
     public WebSpeechView(ObjectProvider<UiAssistant> assistant) {
         setMaxWidth("60em");
         add(new H2("2. The browser does it: the Web Speech API"));
-        add(new Paragraph("The browser turns speech into text and text into speech; the "
-                + "application only ever sees text. Dictate into the description, hold the "
-                + "microphone in the address field to replace it, and read the order back."));
-
-        engine.setItemLabelGenerator(e -> switch (e) {
-            case ANY -> "wherever the browser does it (default)";
-            case PREFER_ON_DEVICE -> "on this device when possible, else the browser's cloud";
-            case ON_DEVICE_ONLY -> "on this device only";
-            // ON_DEVICE_OR_SERVER and SERVER need a server-side transcriber; not in this demo
-            default -> e.name();
-        });
-        engine.setValue(RecognitionEngine.ANY);
-        engine.setHelperText("Chrome and Edge can recognize on the device once a language pack "
-                + "is installed.");
+        add(new Paragraph("Here the application owns the microphone. Four things the operating "
+                + "system's dictation cannot do for it:"));
+        add(new TryList());
 
         form.getSite().setSuffixComponent(dictateSite);
-        add(new HorizontalLayout(language, voice, engine) {{ setWrap(true); }});
-        add(new HorizontalLayout(dictateProblem, readAloud,
-                new Button("Can this device do it offline?", e -> checkOnDevice()), status) {{
+        form.getProblem().setSuffixComponent(dictateProblem);
+
+        Button openSettings = new Button("Settings", VaadinIcon.COG.create(), e -> settings.open());
+        openSettings.addThemeVariants(ButtonVariant.TERTIARY);
+        status.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
+        add(new HorizontalLayout(commands, readAloud, openSettings, status) {{
             setWrap(true);
             setAlignItems(FlexComponent.Alignment.CENTER);
+            setWidthFull();
         }});
         add(form);
 
-        add(new H3("Speech as a command, not as text"));
-        add(new Paragraph("No field involved: the final transcript arrives in a listener on the "
-                + "server, and a dozen regular expressions turn it into changes on the form. The "
-                + "recognizer is biased towards this screen's vocabulary (the customer names, the "
-                + "priorities, the verbs; applied when it runs on the device), and the language and "
-                + "the engine are the application's choice. Try \"priority urgent and customer Borealis\", \"book it for Friday\", "
-                + "\"mark done\", \"save\". Context counts: hold F8 while you are in a field and the "
-                + "words go into that field; in Customer or Priority they pick the option."));
-        add(commands);
-
-        language.addValueChangeListener(e -> {
-            voice.setLanguage(e.getValue());
-            dictateProblem.setLang(e.getValue());
-            dictateSite.setLang(e.getValue());
-            readAloud.setLang(e.getValue());
-        });
-        voice.addValueChangeListener(e -> readAloud.setVoice(e.getValue()));
-
         // iOS Safari only speaks later if speech was first started inside a user gesture.
         SpeechSynthesis.prime(readAloud);
-
         for (DictationButton button : List.of(dictateProblem, dictateSite)) {
             button.getRecognition().addPhaseListener(phase -> status.setText(switch (phase) {
                 case SPEECH_START -> "Hearing you…";
@@ -116,10 +100,10 @@ public class WebSpeechView extends VerticalLayout {
             button.getRecognition().addEndListener(t -> status.setText(""));
         }
 
-        add(new H3("…and then let an agent act on the words"));
-        add(new Paragraph("Same recognition, but the text goes to an AI agent that fills in "
-                + "the form through its inspect/apply tools. Try: \"Borealis Dairy, cooling "
-                + "unit tripping, urgent, book it for Friday\"."));
+        add(new H3("4. …and let an agent act on the words"));
+        add(new Paragraph("The same recognition, but the sentence goes to an AI agent that fills "
+                + "in the form through draiv's inspect/apply tools. Say or type a whole job: "
+                + "\"Borealis Dairy, cooling unit tripping, urgent, book it for Friday\"."));
         UiAssistant agent = assistant.getIfAvailable();
         if (agent != null) {
             SpokenGoalBar bar = new SpokenGoalBar(agent);
@@ -133,20 +117,12 @@ public class WebSpeechView extends VerticalLayout {
         }
     }
 
-    private static Span disabledNote(String reason) {
-        Span note = new Span(reason);
-        note.addClassNames(com.vaadin.flow.theme.lumo.LumoUtility.TextColor.SECONDARY,
-                com.vaadin.flow.theme.lumo.LumoUtility.FontSize.SMALL);
-        return note;
-    }
-
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
+        // Chrome, Edge, Safari and Firefox (160+) recognize speech. For a browser that does not,
+        // the add-on can record and let the server transcribe; this demo keeps to the browser.
         SpeechRecognition.whenSupportKnown(attachEvent.getUI(), support -> {
-            // Chrome, Edge, Safari and Firefox (160+) recognize speech. For a browser that does
-            // not, the add-on can record and let the server transcribe; this demo keeps to the
-            // browser.
             if (support == SpeechSupport.UNSUPPORTED) {
                 status.setText("This browser has no speech recognition. "
                         + "Chrome, Edge, Safari and Firefox 160 or newer do.");
@@ -154,29 +130,50 @@ public class WebSpeechView extends VerticalLayout {
         });
     }
 
-    private void applyEngine() {
+    private void applyEngine(RecognitionEngine engine) {
         for (DictationButton button : List.of(dictateProblem, dictateSite)) {
             SpeechRecognition r = button.getRecognition();
-            r.setOptions(r.getOptions().toBuilder().engine(engine.getValue()).build());
+            r.setOptions(r.getOptions().toBuilder().engine(engine).build());
         }
-        commands.setEngine(engine.getValue());
+        commands.setEngine(engine);
     }
 
-    /** Only on a user action: the browser's availability check can crash a tab without the service. */
-    private void checkOnDevice() {
-        Locale lang = language.getValue() == null ? Locale.getDefault() : language.getValue();
-        SpeechRecognition.checkOnDeviceAvailability(lang, availability -> {
-            switch (availability) {
-                case AVAILABLE -> Notification.show(lang.getDisplayLanguage() + " is installed on this device.");
-                case DOWNLOADABLE -> {
-                    Notification.show("A language pack can be downloaded; starting the download.");
-                    SpeechRecognition.installOnDevice(lang,
-                            ok -> Notification.show(ok ? "Installed." : "The download failed."));
-                }
-                case DOWNLOADING -> Notification.show("The language pack is downloading.");
-                case UNAVAILABLE -> Notification.show("Not possible on this device in this browser.");
-            }
-        });
+    private static Span disabledNote(String reason) {
+        Span note = new Span(reason);
+        note.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
+        return note;
+    }
+
+    /** What to try, in the order the page is built. */
+    static class TryList extends Div {
+        TryList() {
+            OrderedList list = new OrderedList(
+                    item("Hold the microphone in the Site address field, say an address, let go.",
+                            "Push-to-talk that replaces one value; Escape puts the old one back. "
+                                    + "Hold F8 instead while you are in any field."),
+                    item("With nothing focused, hold F8 (or Hold to command) and say "
+                            + "\"priority urgent and customer Borealis, book it for Friday\".",
+                            "Speech as a command: no field, the words reach a listener on the server, "
+                                    + "and a dozen regular expressions change the form. The recognizer is "
+                                    + "biased towards this screen's vocabulary."),
+                    item("Press Read aloud.",
+                            "The browser speaks the order with the voices the OS already has."),
+                    item("Say a whole job into the agent's field at the bottom.",
+                            "The sentence becomes a goal for an AI agent that fills in the form."));
+            list.addClassNames(LumoUtility.Margin.NONE, LumoUtility.Padding.Left.LARGE);
+            add(list);
+            addClassNames(LumoUtility.Background.CONTRAST_5, LumoUtility.BorderRadius.MEDIUM,
+                    LumoUtility.Padding.MEDIUM);
+            setWidthFull();
+        }
+
+        private static ListItem item(String action, String why) {
+            Span what = new Span(action);
+            what.addClassNames(LumoUtility.FontWeight.SEMIBOLD);
+            Span explain = new Span(" " + why);
+            explain.addClassNames(LumoUtility.TextColor.SECONDARY);
+            return new ListItem(what, explain);
+        }
     }
 
     /**

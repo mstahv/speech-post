@@ -206,7 +206,7 @@ recognition.addEndListener(spoken -> outcome.setText(
 None of this is exotic, which is the point. It is the same event-and-listener programming as a
 button click, with a microphone where the button was.
 
-![Dictating into the problem description: the words appear in the field while the user speaks, the button reads Stop dictation, and a status says Hearing you.](screenshots/web-speech-dictating.png)
+![Dictating into the problem description: the words appear in the field while the user speaks, the microphone in the field is lit, and a status says Hearing you.](screenshots/web-speech-dictating.png)
 *`DictationButton` mid-sentence. The words land in the field as they come; the server sees only the final text.*
 
 ### Text is where it gets interesting

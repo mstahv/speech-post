@@ -26,13 +26,13 @@ that out to keep the code small.
 | Route | What to try | Code |
 |---|---|---|
 | `/os` | Focus a field, start the OS dictation (macOS 🎤 key, Windows Win+H), talk. Turn on Voice Control / Voice Access and say "Click Save work order". | `OsDictationView` — no speech code. |
-| `/web-speech` | *Dictate* into the description; hold the mic in the address field; *Read aloud*; switch the engine to "on this device only" and press "Can this device do it offline?". Hold *Hold to command* (or F8 anywhere) and say "priority urgent and customer Borealis and book it for Friday": no field, the transcript goes to `VoiceCommands` on the server. Context: hold F8 while in a field and the words go into that field (Customer, Priority and the date pick the matching value); the button itself is always a command. With the key: say a work order into the goal bar and watch the agent fill the form; without it the bar is disabled and says why. | `WebSpeechView`, `DictationButton`, `ReadAloudButton`, `VoiceCommandBar` + `VoiceCommands`, `SpokenGoalBar` |
+| `/web-speech` | The page lists four things to try, in order: hold the mic in *Site address* (or F8 in any field) and say an address; with nothing focused hold F8 / *Hold to command* and say "priority urgent and customer Borealis, book it for Friday"; press *Read aloud*; say a whole job into the agent's field (needs the key, otherwise disabled with the reason). *Settings* opens the language, voice and engine knobs plus the on-device check. | `WebSpeechView` (+ `TryList`, `SpokenGoalBar`), `VoiceCommandBar` + `VoiceCommands`, `SpeechSettingsDialog` |
 | `/realtime` | *Talk*, then describe a job. Leave something out and the model asks. "Save it" presses the button. | `RealtimeView`, `realtime/RealtimeVoiceButton` (WebRTC + tool relay), `realtime/RealtimeSessions` (session minting, draiv tools) |
 
 ## Screenshots wanted for the post
 
 1. `/web-speech` while dictating, the text appearing in the description, the status "Hearing you…".
-2. `/web-speech` with the engine set to "on this device only" and the availability notification.
+2. `/web-speech` with the Settings dialog open, engine "on this device only", and the availability notification.
 3. `/realtime` mid-conversation: the form half filled, the transcript lines, "Listening".
 4. macOS Voice Control's "Show numbers" overlay on `/os` (taken outside the browser's control).
 

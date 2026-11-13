@@ -13,14 +13,12 @@ is its own git repository and is excluded from the draiv repository
 | `screenshots/` | Captures for the post (empty until taken). |
 | `notes.md` | Sources, numbers and open questions gathered while writing. |
 
-## Prerequisites for the demo
+## Running the demo
 
-- The WebSpeech add-on 3.0.0 (`org.parttio:web-speech`) comes from Maven Central.
-- The draiv libraries are pre-release snapshots from Vaadin's pre-release repository
-  (`https://maven.vaadin.com/vaadin-prereleases`, declared in `demo/pom.xml`). To run the demo
-  against a local draiv build instead, install the libraries first:
-  `./mvnw -pl flow-automation-commons,flow-automation-components,flow-automation-ai,draiv,draiv-ai install -DskipTests`
-  in the draiv repository.
+Dependencies come from Maven repositories (the add-on from Central, draiv's snapshots from
+Vaadin's pre-release repository), so `mvn spring-boot:run` in `demo/` is all it takes. A local
+draiv build can be used instead by installing it into `~/.m2` first (see the draiv repository).
+
 - `OPENAI_API_KEY` for the AI parts (the text agent behind the goal bar, the server-side
   transcription fallback for Firefox, and the realtime conversation). Without it the app
   runs, and the dictation and read-aloud parts work; the AI parts are hidden or disabled.

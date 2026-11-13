@@ -3,6 +3,7 @@ package com.example.speechdemo;
 import com.example.speechdemo.realtime.RealtimeSessions;
 import com.example.speechdemo.realtime.RealtimeVoiceButton;
 import com.vaadin.flow.component.DetachEvent;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
@@ -44,10 +45,14 @@ public class RealtimeView extends VerticalLayout {
     public RealtimeView(RealtimeSessions sessions) {
         setMaxWidth("60em");
         add(new H2("3. Talk with it: a realtime conversation"));
-        add(new Paragraph("Tap Talk and describe the job as you would to a colleague: "
+        Paragraph intro = new Paragraph("Tap Talk and describe the job as you would to a colleague: "
                 + "\"Cityline Properties, the lobby doors won't lock, needs doing today\". "
-                + "The model fills in the form through the same tools a text agent uses, "
-                + "asks back when something is missing, and answers by voice."));
+                + "The model asks back when something is missing, answers by voice, and "
+                + "operates the form through the inspect/apply tools of ");
+        intro.add(new Anchor("https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai",
+                "draiv"), new Span(", our experiment in letting agents drive Vaadin apps through "
+                + "their server-side component tree, the same tools a typed request uses."));
+        add(intro);
 
         talk = new RealtimeVoiceButton(sessions, INSTRUCTIONS, this::onState, this::heard);
         talk.setEnabled(sessions.isEnabled());

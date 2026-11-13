@@ -298,6 +298,68 @@ It also costs more, in every sense:
 - **The room.** Spoken answers are great with a headset and intrusive in an open office; a laptop
   speaker next to a laptop microphone needs push-to-talk or good echo cancellation.
 
+## The same three, as architecture
+
+Before the table, the shape of each. What moves where is most of the difference.
+
+<!-- Mermaid sources also in diagrams.md; rendered PNGs in screenshots/arch-*.png if the blog
+     platform does not render Mermaid. -->
+
+**1. The operating system does it.** The application never learns that speech was involved; it
+sees a value change and a click.
+
+```mermaid
+flowchart LR
+    user((User)) -- speech --> os
+    subgraph device [User's device]
+        os[OS dictation /<br/>voice control] -- types, clicks --> browser[Browser<br/>focused field, buttons]
+    end
+    browser -- value changed,<br/>button clicked --> app[Vaadin app<br/>server]
+```
+
+**2. The browser does it.** Audio becomes text inside the browser, and only text reaches your
+server. The dotted paths are the policy the application sets: the on-device engine, the browser
+vendor's service, or both in that order.
+
+```mermaid
+flowchart LR
+    user((User)) -- speech --> rec[Browser<br/>SpeechRecognition]
+    rec <-. audio / text .-> local[On-device engine<br/>never leaves the device]
+    rec <-. audio / text .-> cloud[(Browser vendor's<br/>speech service<br/>optional: the app's choice)]
+    rec -- text, live --> field[A field<br/>in the browser]
+    rec -- final text --> app[Vaadin app on your server<br/>a listener gets the text]
+    app -- a value, a command,<br/>or a goal for an agent --> field
+    app -- text to read aloud --> synth[Browser SpeechSynthesis<br/>reads aloud to the user]
+    classDef opt stroke-dasharray: 4 3, color:#777, stroke:#999;
+    class cloud opt
+```
+
+**3. A realtime conversation.** The audio goes between the browser and OpenAI directly. Your
+server is involved twice: it mints a short-lived session key, and it runs every tool call the
+model makes, on the user's own UI, so the result and the UI changes travel back in the same
+round trip.
+
+```mermaid
+flowchart LR
+    user((User)) <-- speech<br/>both ways --> browser
+    subgraph device [User's device]
+        browser[Browser<br/>WebRTC peer]
+    end
+    subgraph openai [OpenAI]
+        model[(gpt-realtime)]
+    end
+    subgraph server [Your server]
+        app[Vaadin app<br/>runs each tool on the user's UI]
+    end
+    browser <-- audio in and out,<br/>events on a data channel --> model
+    browser -- ① mint a session --> app
+    app -- short-lived key --> browser
+    model -- ② function call --> browser
+    browser -- ③ callTool --> app
+    app -- ④ result, UI changes --> browser
+    browser -- ⑤ function result --> model
+```
+
 ## Side by side
 
 | | OS dictation & voice control | Web Speech API | Realtime conversation |

@@ -229,8 +229,8 @@ class SpokenGoalBar extends AiGoalBar {
               "Fill in the work order on screen from this description: \"%s\". "
             + "Set only the fields it gives a value for; do not save.");
         DictationButton mic = new DictationButton(getPromptField());
-        mic.setContinuous(false);   // one request: a pause ends the session, and the goal runs
         getPromptField().setSuffixComponent(mic);
+        // listens until tapped again; the goal runs when the dictation ends (or on Enter)
         mic.getRecognition().addEndListener(text -> button().click());
     }
 }

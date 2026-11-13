@@ -188,7 +188,8 @@ public class WebSpeechView extends VerticalLayout {
 
     /**
      * draiv's goal bar with the add-on's microphone in its prompt field. The microphone listens
-     * for one request; when the user pauses, the spoken request runs exactly like a typed one.
+     * until tapped again, so a pause mid-sentence changes nothing; the request runs when the
+     * dictation really ends, or earlier on Enter or the button, which also stops the listening.
      */
     static class SpokenGoalBar extends AiGoalBar {
 
@@ -197,26 +198,53 @@ public class WebSpeechView extends VerticalLayout {
                 Set only the fields it gives a value for. Do not save the order: the user \
                 checks it and saves it.""";
 
+        private final DictationButton mic = new DictationButton(getPromptField()) {{
+            setAppend(false);
+            setIconOnly(true);
+            setTexts("Say it", "Listening, tap to finish");
+            addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
+            setActiveVariants();
+        }};
+        private boolean running;
+
         SpokenGoalBar(UiAssistant assistant) {
             super(assistant, "Fill in", GOAL);
             setPlaceholder("Say or type what the work order is about");
             setClearPromptOnSuccess(false);
-            DictationButton mic = new DictationButton(getPromptField()) {{
-                setContinuous(false);   // one request: a pause ends the session
-                setAppend(false);
-                setIconOnly(true);
-                setTexts("Say it", "Listening");
-                addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
-                setActiveVariants();
-            }};
             getPromptField().setSuffixComponent(mic);
             SpeechEventLog.report("Agent request", mic.getRecognition());
             // The prompt already has its final value when the end listener runs.
             mic.getRecognition().addEndListener(text -> {
-                if (!getPromptField().getValue().isBlank()) {
+                if (!running && !getPromptField().getValue().isBlank()) {
                     button().click();
                 }
             });
+        }
+
+        @Override
+        protected void onBusyChanged(boolean busy) {
+            super.onBusyChanged(busy);
+            running = busy;
+        }
+
+        /**
+         * Enter or the button while still listening means "that's all": the dictated text is
+         * only in the browser until the session ends, so the browser finishes the session first
+         * (a tap on the microphone), and the end listener above runs the request.
+         */
+        @Override
+        protected void onAttach(com.vaadin.flow.component.AttachEvent attachEvent) {
+            super.onAttach(attachEvent);
+            getElement().executeJs("""
+                    const prompt = $0, mic = $1, button = $2;
+                    const listening = () => /Listening/.test(mic.getAttribute('aria-label') || mic.textContent || '');
+                    prompt.addEventListener('keydown', (e) => {
+                      if (e.key === 'Enter' && listening()) { e.stopPropagation(); e.preventDefault(); mic.click(); }
+                    });
+                    button.parentElement.addEventListener('click', (e) => {
+                      if (e.target === button && listening()) { e.stopPropagation(); mic.click(); }
+                    }, true);
+                    """, getPromptField().getElement(), mic.getElement(), button().getElement());
         }
     }
 }

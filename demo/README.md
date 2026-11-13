@@ -26,7 +26,7 @@ that out to keep the code small.
 | Route | What to try | Code |
 |---|---|---|
 | `/os` | Focus a field, start the OS dictation (macOS 🎤 key, Windows Win+H), talk. Turn on Voice Control / Voice Access and say "Click Save work order". | `OsDictationView` — no speech code. |
-| `/web-speech` | The page lists four things to try, in order: hold the mic in *Site address* (or F8 in any field) and say an address; with nothing focused hold F8 / *Hold to command* and say "priority urgent and customer Borealis, book it for Friday"; press *Read aloud*; say a whole job into the agent's field (needs the key, otherwise disabled with the reason). *Settings* opens the language, voice and engine knobs plus the on-device check. | `WebSpeechView` (+ `TryList`, `SpokenGoalBar`), `VoiceCommandBar` + `VoiceCommands`, `SpeechSettingsDialog` |
+| `/web-speech` | The page lists four things to try, in order: hold the mic in *Site address* (or F8 in any field) and say an address; with nothing focused hold F8 / *Hold to command* and say "priority urgent and customer Borealis, book it for Friday"; press *Read aloud*; say a whole job into the agent's field and tap the mic again to finish, or press Enter (needs the key, otherwise disabled with the reason). *Settings* opens the language, voice and engine knobs plus the on-device check. | `WebSpeechView` (+ `TryList`, `SpokenGoalBar`), `VoiceCommandBar` + `VoiceCommands`, `SpeechSettingsDialog` |
 | `/realtime` | *Talk*, then describe a job. Leave something out and the model asks. "Save it" presses the button. | `RealtimeView`, `realtime/RealtimeVoiceButton` (WebRTC + tool relay), `realtime/RealtimeSessions` (session minting, draiv tools) |
 
 ## When a browser listens but nothing happens

@@ -29,6 +29,21 @@ that out to keep the code small.
 | `/web-speech` | The page lists four things to try, in order: hold the mic in *Site address* (or F8 in any field) and say an address; with nothing focused hold F8 / *Hold to command* and say "priority urgent and customer Borealis, book it for Friday"; press *Read aloud*; say a whole job into the agent's field (needs the key, otherwise disabled with the reason). *Settings* opens the language, voice and engine knobs plus the on-device check. | `WebSpeechView` (+ `TryList`, `SpokenGoalBar`), `VoiceCommandBar` + `VoiceCommands`, `SpeechSettingsDialog` |
 | `/realtime` | *Talk*, then describe a job. Leave something out and the model asks. "Save it" presses the button. | `RealtimeView`, `realtime/RealtimeVoiceButton` (WebRTC + tool relay), `realtime/RealtimeSessions` (session minting, draiv tools) |
 
+## When a browser listens but nothing happens
+
+Page 2 wraps the browser's `SpeechRecognition` (`SpeechEventLog`) and logs every event of every
+session, with timestamps, to the browser console (`[speech] …`) and to the server log under
+`speech.browser`: start with the options in effect, the audio/speech phases, each result with
+its text, errors with their code, end, and the start/stop/abort calls. Errors and empty sessions
+also show as notifications. Reload the page after opening the console; the wrapper has to be in
+place before the add-on loads.
+
+Safari notes from the field: recognition goes through Apple's servers and needs Siri or
+Dictation enabled in System Settings. A session with `continuous=false`, `interimResults=false`
+and `lang="en"` produced nothing in Safari while the field microphones (continuous, interim
+results, the browser's language) worked, so the command bar now uses the latter settings too.
+<!-- verify in Safari after this change; the event log tells which of the three it was -->
+
 ## Screenshots wanted for the post
 
 1. `/web-speech` while dictating, the text appearing in the description, the status "Hearing you…".

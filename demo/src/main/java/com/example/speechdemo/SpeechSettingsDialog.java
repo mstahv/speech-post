@@ -53,7 +53,9 @@ public class SpeechSettingsDialog extends Dialog {
 
         add(new VerticalLayout(
                 new Paragraph("In a real application these are the application's decisions, "
-                        + "per field if need be. Here you get to turn the knobs."),
+                        + "per field if need be. Here you get to turn the knobs. If a session "
+                        + "listens but nothing happens, every browser event is in the browser "
+                        + "console (prefix [speech]) and in the server log (speech.browser)."),
                 language, voice, engine,
                 new Button("Can this device recognize the language offline?", e -> checkOnDevice())) {{
             setPadding(false);

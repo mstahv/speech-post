@@ -71,6 +71,7 @@ public class WebSpeechView extends VerticalLayout {
 
     public WebSpeechView(ObjectProvider<UiAssistant> assistant) {
         setMaxWidth("60em");
+        add(new SpeechEventLog()); // first: it wraps the browser API before the add-on loads
         add(new H2("2. The browser does it: the Web Speech API"));
         add(new Paragraph("Here the application owns the microphone. Four things the operating "
                 + "system's dictation cannot do for it. Note that the first three involve no "
@@ -94,6 +95,8 @@ public class WebSpeechView extends VerticalLayout {
 
         // iOS Safari only speaks later if speech was first started inside a user gesture.
         SpeechSynthesis.prime(readAloud);
+        SpeechEventLog.report("Site address", dictateSite.getRecognition());
+        SpeechEventLog.report("Description", dictateProblem.getRecognition());
         for (DictationButton button : List.of(dictateProblem, dictateSite)) {
             button.getRecognition().addPhaseListener(phase -> status.setText(switch (phase) {
                 case SPEECH_START -> "Hearing you…";
@@ -207,6 +210,7 @@ public class WebSpeechView extends VerticalLayout {
                 setActiveVariants();
             }};
             getPromptField().setSuffixComponent(mic);
+            SpeechEventLog.report("Agent request", mic.getRecognition());
             // The prompt already has its final value when the end listener runs.
             mic.getRecognition().addEndListener(text -> {
                 if (!getPromptField().getValue().isBlank()) {

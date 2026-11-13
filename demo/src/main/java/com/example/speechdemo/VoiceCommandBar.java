@@ -11,7 +11,6 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.webspeech.RecognitionEngine;
-import org.vaadin.webspeech.RecognitionErrorCode;
 import org.vaadin.webspeech.RecognitionOptions;
 import org.vaadin.webspeech.SpeechRecognition;
 import org.vaadin.webspeech.TriggerMode;
@@ -35,15 +34,19 @@ public class VoiceCommandBar extends HorizontalLayout {
     private final Button hold = new Button("Hold to command", VaadinIcon.MICROPHONE.create());
 
     public VoiceCommandBar(WorkOrderForm form) {
+        // The same session settings as the dictation buttons, which work in every browser: Safari
+        // delivered nothing for a continuous=false, interimResults=false, lang="en" session while
+        // the field microphones worked. The session ends when the button is released anyway, and
+        // interim results stay in the browser.
         recognition = SpeechRecognition.create(this, RecognitionOptions.builder()
-                .lang(Locale.ENGLISH)                     // the commands are English, whatever the UI locale
-                .continuous(false)
-                .interimResults(false)                    // only the final text, only to the server
+                .lang(Locale.US)                          // the commands are English, whatever the UI locale
+                .continuous(true)
+                .interimResults(true)
                 .phrases(VoiceCommands.vocabulary())      // bias: customer names, priorities, verbs
                 .build());
         recognition.bindTrigger(hold, TriggerMode.HOLD);  // listens while held; Escape aborts
         recognition.bindKey(Key.F8, TriggerMode.HOLD);     // the same, with F8 held anywhere on the page
-        recognition.setInterimResultsToServer(false);
+        recognition.setInterimResultsToServer(false);     // only the final text reaches the server
 
         recognition.addActiveChangeListener(active -> {
             hold.setText(active ? "Listening…" : "Hold to command");
@@ -56,11 +59,7 @@ public class VoiceCommandBar extends HorizontalLayout {
             Notification.show(heard + " → " + String.join(", ", VoiceCommands.applyInContext(spoken, form)),
                     5000, Notification.Position.BOTTOM_START);
         });
-        recognition.addErrorListener(error -> {
-            if (error.code() != RecognitionErrorCode.ABORTED && error.code() != RecognitionErrorCode.NO_SPEECH) {
-                Notification.show("Voice command failed: " + error.code());
-            }
-        });
+        SpeechEventLog.report("Voice command", recognition);
 
         hold.addThemeVariants(ButtonVariant.PRIMARY);
         hold.setTooltipText("Hold and say e.g. \"priority urgent and customer Borealis\", "

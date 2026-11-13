@@ -53,12 +53,32 @@ public class WorkOrderForm extends FormLayout {
         add(save, 2);
     }
 
+    public ComboBox<String> getCustomer() {
+        return customer;
+    }
+
     public TextField getSite() {
         return site;
     }
 
     public TextArea getProblem() {
         return problem;
+    }
+
+    public Select<String> getPriority() {
+        return priority;
+    }
+
+    public DatePicker getScheduled() {
+        return scheduled;
+    }
+
+    public TextField getParts() {
+        return parts;
+    }
+
+    public Checkbox getCompleted() {
+        return completed;
     }
 
     public Button getSaveButton() {

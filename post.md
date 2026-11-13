@@ -152,13 +152,52 @@ recognition.setServerFallback(recording -> transcriptionModel.transcribe(
 
 That covers every browser, and the application, not the browser vendor, chooses the speech service.
 
+### What that buys you over the operating system
+
+Dictation into a text field is where the two overlap, and where the OS is hard to beat. The
+browser API starts to pay off the moment speech is *part of the application* rather than a
+replacement for the keyboard:
+
+- **It works for every user, with nothing to set up.** The microphone button is in your UI, in
+  every browser, for the colleague who never found the dictation setting.
+- **Push-to-talk, where it makes sense.** Hold the microphone in the address field, say the
+  address, let go. The field had a value before; now it has the spoken one; Escape puts the old
+  one back. The OS can't do "replace this one field while I hold a key".
+- **The application decides the policy, per field and per situation.** Which language (the
+  customer's, not the UI's), whether the audio may leave the device, which service transcribes it
+  on the server. A form with a free-text field in Finnish and a product-code field that must stay
+  on-site can have two different sessions.
+- **The recognizer knows your vocabulary.** `phrases(...)` biases recognition towards the words
+  on the screen: customer names, product codes, the column names of a grid. "Borealis Dairy" is
+  not a word the cloud model has heard often; your application can tell it to expect it.
+- **Speech doesn't have to become text in a field at all.** The transcript is a string arriving in
+  a listener on the server, and what happens next is ordinary application code. In the demo, a
+  second microphone has no field: hold it (or hold `F8` anywhere on the page), say *"priority
+  urgent and customer Borealis and book it for Friday"*, and a dozen regular expressions set three
+  fields. No language model, nothing typed, and the GUI shows what it understood.
+- **It talks back.** `SpeechSynthesis` reads the order, a validation error or an agent's answer
+  aloud with the voices the OS already has, and a conversation can stop it when the user starts
+  talking over it.
+
+```java
+SpeechRecognition recognition = SpeechRecognition.create(this, RecognitionOptions.builder()
+        .lang(Locale.ENGLISH)
+        .continuous(false)
+        .phrases(VoiceCommands.vocabulary())   // customer names, priorities, the verbs
+        .build());
+recognition.bindTrigger(holdButton, TriggerMode.HOLD);   // starts in the browser, no round trip
+recognition.addEndListener(spoken -> outcome.setText(
+        String.join(", ", VoiceCommands.apply(spoken, form))));   // "priority urgent" → Priority: Urgent
+```
+
+![The voice command bar after "priority urgent and customer Borealis and book it for Friday": the outcome line lists Priority: Urgent, Customer: Borealis Dairy, Scheduled for Friday, and the form shows the three values.](screenshots/web-speech-command.png)
+*Speech as a command: no field, no model, a listener and some regular expressions.*
+
+None of this is exotic, which is the point. It is the same event-and-listener programming as a
+button click, with a microphone where the button was.
+
 ![Dictating into the problem description: the words appear in the field while the user speaks, the button reads Stop dictation, and a status says Hearing you.](screenshots/web-speech-dictating.png)
 *`DictationButton` mid-sentence. The words land in the field as they come; the server sees only the final text.*
-
-The add-on deliberately uses nothing but Flow's public API (`executeJs`, element events, a
-`DownloadHandler` for its one small script), so there is no npm dependency and no frontend bundle
-rebuild. It is built the way the browser-API wrappers recently added to Flow itself are built, in
-the hope of eventually becoming one.
 
 ### Text is where it gets interesting
 

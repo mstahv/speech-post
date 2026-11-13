@@ -71,11 +71,28 @@ post now use them:
 - `addEndListener` javadoc says the live target already has its final value.
 - README: the Spring AI fallback snippet and the fake-`SpeechRecognition` E2E recipe.
 
-Still open after `014840d`: nothing from the demo. The memo-2 items the demo did not touch
+Found after `014840d`, while adding the voice command bar:
+
+- A HOLD trigger's `pointerdown` handler calls `setPointerCapture` unguarded. A synthetic
+  `PointerEvent` (a keyboard shortcut forwarded as a pointer press, or a test) throws "No active
+  pointer with the given id" and the session never starts. A try/catch around it is cheap.
+- There is no way to bind a key as a trigger. The demo forwards F8 as a Space keydown/keyup on
+  the button, which the binding understands; `bindKey(Key.F8, TriggerMode.HOLD)` on
+  `SpeechRecognition` (global, not only when the button has focus) would make push-to-talk from
+  the keyboard a one-liner.
+
+Still open after `014840d`: only the two above. The memo-2 items the demo did not touch
 (tap-or-hold trigger, which engine actually ran, a `TRANSCRIBING` phase, transcription failure
 messages, duration limits) remain as listed in `voice-engine-3-memo-2.md`.
 
 ### draiv (PR #86 dictation, PR #87 realtime)
+
+- `AiGoalBar` is a `Composite` without `HasEnabled`, so an application cannot disable it (e.g.
+  while the key is missing) without subclassing for `getContent().setEnabled(false)`. The demo
+  does that; `AiGoalBar implements HasEnabled` would be the fix.
+- `AiGoalBar` aligned its button to the END of the row, so under Aura (fields 44 px, buttons
+  36 px) the button hung below the field's top edge. Fixed on branch `fix/goal-bar-alignment`
+  (centre, since the prompt has no label); the demo screenshots use the fixed library.
 
 - Verified in the demo against the real OpenAI API (issue #85 noted neither prototype had been):
   the hand-wired dictation → `AiGoalBar` path fills the work order in ~10 s with gpt-5 at minimal

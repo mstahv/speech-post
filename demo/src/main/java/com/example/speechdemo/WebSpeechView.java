@@ -59,6 +59,7 @@ public class WebSpeechView extends VerticalLayout {
         setActiveVariants();
     }};
     private final ReadAloudButton readAloud = new ReadAloudButton(form::summary);
+    private final VoiceCommandBar commands = new VoiceCommandBar(form);
 
     public WebSpeechView(ObjectProvider<UiAssistant> assistant,
             ObjectProvider<TranscriptionModel> transcription) {
@@ -88,6 +89,15 @@ public class WebSpeechView extends VerticalLayout {
         }});
         add(form);
 
+        add(new H3("Speech as a command, not as text"));
+        add(new Paragraph("No field involved: the final transcript arrives in a listener on the "
+                + "server, and a dozen regular expressions turn it into changes on the form. The "
+                + "recognizer is biased towards this screen's vocabulary (the customer names, the "
+                + "priorities, the verbs), and the language and the engine are the application's "
+                + "choice. Try \"priority urgent and customer Borealis\", \"book it for Friday\", "
+                + "\"mark done\", \"save\"."));
+        add(commands);
+
         language.addValueChangeListener(e -> {
             voice.setLanguage(e.getValue());
             dictateProblem.setLang(e.getValue());
@@ -112,6 +122,7 @@ public class WebSpeechView extends VerticalLayout {
                     });
             dictateProblem.getRecognition().setServerFallback(fallback);
             dictateSite.getRecognition().setServerFallback(fallback);
+            commands.setServerFallback(fallback);
         }
         for (DictationButton button : List.of(dictateProblem, dictateSite)) {
             button.getRecognition().addPhaseListener(phase -> status.setText(switch (phase) {
@@ -122,14 +133,28 @@ public class WebSpeechView extends VerticalLayout {
             button.getRecognition().addEndListener(t -> status.setText(""));
         }
 
+        add(new H3("…and then let an agent act on the words"));
+        add(new Paragraph("Same recognition, but the text goes to an AI agent that fills in "
+                + "the form through its inspect/apply tools. Try: \"Borealis Dairy, cooling "
+                + "unit tripping, urgent, book it for Friday\"."));
         UiAssistant agent = assistant.getIfAvailable();
-        if (agent != null && agent.isEnabled()) {
-            add(new H3("…and then let an agent act on the words"));
-            add(new Paragraph("Same recognition, but the text goes to an AI agent that fills in "
-                    + "the form through its inspect/apply tools. Try: \"Borealis Dairy, cooling "
-                    + "unit tripping, urgent, book it for Friday\"."));
-            add(new SpokenGoalBar(agent));
+        if (agent != null) {
+            SpokenGoalBar bar = new SpokenGoalBar(agent);
+            bar.setEnabled(agent.isEnabled());
+            add(bar);
+            if (!agent.isEnabled()) {
+                add(disabledNote(agent.disabledReason()));
+            }
+        } else {
+            add(disabledNote("AI is off: no AI provider is configured. Set OPENAI_API_KEY and restart."));
         }
+    }
+
+    private static Span disabledNote(String reason) {
+        Span note = new Span(reason);
+        note.addClassNames(com.vaadin.flow.theme.lumo.LumoUtility.TextColor.SECONDARY,
+                com.vaadin.flow.theme.lumo.LumoUtility.FontSize.SMALL);
+        return note;
     }
 
     @Override
@@ -148,6 +173,7 @@ public class WebSpeechView extends VerticalLayout {
             SpeechRecognition r = button.getRecognition();
             r.setOptions(r.getOptions().toBuilder().engine(engine.getValue()).build());
         }
+        commands.setEngine(engine.getValue());
     }
 
     /** Only on a user action: the browser's availability check can crash a tab without the service. */
@@ -197,6 +223,11 @@ public class WebSpeechView extends VerticalLayout {
                     button().click();
                 }
             });
+        }
+
+        /** The bar is a Composite without HasEnabled; disabling the layout disables the parts. */
+        void setEnabled(boolean enabled) {
+            getContent().setEnabled(enabled);
         }
     }
 }

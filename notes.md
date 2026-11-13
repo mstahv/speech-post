@@ -62,56 +62,33 @@ All taken in headless Chromium against the running demo, 2x, Aura "Sunset Glass"
 
 ### WebSpeech add-on
 
-All five findings from the first demo build landed in add-on commit `014840d` ("Server-only
-engines, Recording parameter object, single-request dictation", 2026-11-13), and the demo and the
-post now use them:
+Open against the `voice-engine-3.0` branch at `677c016` (2026-11-13). Everything the demo found
+earlier (server-only engines, `Recording`, `setContinuous`, end-listener docs, the Spring AI and
+E2E recipes, the Firefox wording) has landed and is not listed.
 
-- `RecognitionEngine.ON_DEVICE_OR_SERVER` and `SERVER` (was: not expressible; the post's advice
-  needed `PREFER_ON_DEVICE` + fallback, which still allowed the vendor cloud).
-- `SpeechToText.transcribe(Recording)` with `fileName()`, `lang()`, `phrases()` (was: every
-  Spring AI user wrote the same `ByteArrayResource` + `getFilename()` trick).
-- `DictationButton.setContinuous(false)` for one request (was: the goal never ran in the first
-  demo build because the default is continuous).
-- `addEndListener` javadoc says the live target already has its final value.
-- README: the Spring AI fallback snippet and the fake-`SpeechRecognition` E2E recipe.
-
-Found after `014840d`, while adding the voice command bar:
-
-- A HOLD trigger's `pointerdown` handler calls `setPointerCapture` unguarded. A synthetic
+- **`setPointerCapture` unguarded** in the HOLD trigger's `pointerdown` handler. A synthetic
   `PointerEvent` (a keyboard shortcut forwarded as a pointer press, or a test) throws "No active
-  pointer with the given id" and the session never starts. A try/catch around it is cheap.
-- There is no way to bind a key as a trigger. The demo forwards F8 as a Space keydown/keyup on
-  the button, which the binding understands; `bindKey(Key.F8, TriggerMode.HOLD)` on
-  `SpeechRecognition` (global, not only when the button has focus) would make push-to-talk from
-  the keyboard a one-liner.
+  pointer with the given id" and the session never starts. A try/catch is cheap.
+- **No keyboard trigger.** The demo forwards F8 as a Space keydown/keyup on the button, which the
+  binding understands; `bindKey(Key.F8, TriggerMode.HOLD)` on `SpeechRecognition` (global, not
+  only while the button has focus) would make push-to-talk from the keyboard a one-liner.
+- **Stale base for `append = true`.** The server's base for the final `setValue` is the
+  server-side value at `begin()` (`liveBase`), while the browser joins onto the field's actual
+  `original`. If the user edited the field and the session starts without a blur (a keyboard
+  trigger, or a button that doesn't take focus on click, as in Safari), the final value differs
+  from what the user saw during dictation. The browser could send `original` with the `start`
+  event and the server use it as the base. (The demo hit the same thing in its own append logic
+  and fixed it with `ValueChangeMode.LAZY`.)
 
-- The README and javadoc say "Firefox has no speech recognition". Since Firefox 160
-  (2026-11-10) it has, on-device included, so the "Browser support" section and the server-fallback
-  motivation ("Firefox has no SpeechRecognition") want rewording before 3.0.0: the fallback is for
-  Firefox for Android, locked-down Chromium builds, and the "never the vendor's cloud" policy.
-
-- Latent, same family as a demo bug: with a live target and `append = true`, the server's base
-  for the final `setValue` is the server-side value at `begin()` (`liveBase`), while the browser
-  joins onto the field's actual `original`. If the user edited the field and the session starts
-  without a blur (a keyboard trigger, or a trigger that doesn't take focus, e.g. in Safari where
-  buttons don't focus on click), the server's value is stale and the final value differs from
-  what the user saw during dictation. The browser could send `original` with the `start` event
-  and the server use that as the base. (The demo hit the same thing in its own append logic and
-  fixed it with `ValueChangeMode.LAZY`.)
-
-Still open after `014840d`: the four above. The memo-2 items the demo did not touch
-(tap-or-hold trigger, which engine actually ran, a `TRANSCRIBING` phase, transcription failure
-messages, duration limits) remain as listed in `voice-engine-3-memo-2.md`.
+The memo-2 items the demo did not touch (tap-or-hold trigger, which engine actually ran, a
+`TRANSCRIBING` phase, transcription failure messages, duration limits) remain as listed in
+`voice-engine-3-memo-2.md`.
 
 ### draiv (PR #86 dictation, PR #87 realtime)
 
 - `AiGoalBar` is a `Composite` without `HasEnabled`, so an application cannot disable it (e.g.
   while the key is missing) without subclassing for `getContent().setEnabled(false)`. The demo
   does that; `AiGoalBar implements HasEnabled` would be the fix.
-- `AiGoalBar` aligned its button to the END of the row, so under Aura (fields 44 px, buttons
-  36 px) the button hung below the field's top edge. Fixed in PR #118 (merged 2026-11-13: centre, since the
-  prompt has no label; `BASELINE` was tried and lands the button at the field's top edge). The
-  demo needs a draiv-ai built from main after that merge.
 
 - Verified in the demo against the real OpenAI API (issue #85 noted neither prototype had been):
   the hand-wired dictation → `AiGoalBar` path fills the work order in ~10 s with gpt-5 at minimal

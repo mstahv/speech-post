@@ -279,29 +279,17 @@ using for most of the demo: the application was operated almost entirely by talk
 the screen doing what a screen is for, showing the result. <!-- verify: video id AzZ-5LTBwD4,
 "Introducing Draiv: Your GUI as an A(gent)I(nterface)"; recordings need a free account -->
 
-The architecture is less exotic than it sounds. The server does two things, and the browser does
-the rest:
-
-```java
-@ClientCallable
-private String mintSession() {           // a short-lived key; the API key stays on the server
-    return sessions.mint(instructions);
-}
-
-@ClientCallable
-private String callTool(String name, String argsJson) {
-    // on the user's own UI, under its lock; the UI changes return in this same round trip
-    return AssistedUi.callWith(UI.getCurrent(), () -> sessions.invoke(name, argsJson));
-}
-```
-
-The browser side is about 120 lines: open the peer connection, send the microphone, listen on a
-data channel for `function_call` events, call `$server.callTool` for each, post the result back,
-and ask the model to continue. The tools are the same `inspect`/`apply`/`navigate` the text agent
-uses, so the model sees the same form and sets the same fields. <!-- the demo's RealtimeVoiceButton -->
+The model on its own is a voice with no hands. What makes it useful in an application is the
+piece in between: draiv connects the conversation to the live Vaadin UI the user is looking at. The
+model gets the same small set of tools the text agent has, to see the screen and set a field or
+press a button, on the user's own session, so what it does shows up on screen the moment it does
+it. That is an unusually effective way for a model to operate an application: it never guesses at
+HTML or coordinates, it works with the same components you wrote. The server's part is to open the
+session, with the API key staying on the server, and to run each tool call; the audio itself goes
+between the browser and OpenAI directly. In the demo the whole page is one button.
 
 (The first screenshot in this post is this page: the "You:" line under the form is what the model
-heard, shown after the fact; the fields were set by its tool calls.)
+heard, shown after the fact; the marked fields were set by its tool calls.)
 
 And it feels different. You say "Cityline, lobby doors won't lock, today", the fields fill while
 the model says "Done, priority?", you say "high", and it is. The back-and-forth is what text input
@@ -388,7 +376,7 @@ flowchart LR
 
 | | OS dictation & voice control | Web Speech API | Realtime conversation |
 |---|---|---|---|
-| Code in your app | None (good labels) | A component or a few lines of Java | ~120 lines of browser code plus two server callbacks |
+| Code in your app | None (good labels) | A component or a few lines of Java | A draiv component, and the tools it already has |
 | Where the audio goes | The device (mostly) | The device, when asked (Chrome, Edge, Firefox) or when it can (Safari); else the vendor's cloud, or your own transcriber | OpenAI |
 | Works offline | Yes | On-device mode only | No |
 | Browsers | All | Chrome, Edge, Safari, Firefox 160+ | Any with WebRTC |

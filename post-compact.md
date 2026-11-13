@@ -225,25 +225,13 @@ watched Marc Englund's [Vaadin Create 2026 session on Draiv](https://vaadin.com/
 this is what he was using for most of the demo: the application operated almost entirely by
 talking to it, the screen showing the result. <!-- verify: video id AzZ-5LTBwD4 -->
 
-The architecture is less exotic than it sounds. The server does two things:
-
-```java
-@ClientCallable
-private String mintSession() {           // a short-lived key; the API key stays on the server
-    return sessions.mint(instructions);
-}
-
-@ClientCallable
-private String callTool(String name, String argsJson) {
-    // on the user's own UI, under its lock; the UI changes return in this same round trip
-    return AssistedUi.callWith(UI.getCurrent(), () -> sessions.invoke(name, argsJson));
-}
-```
-
-The browser side is about 120 lines: open the peer connection, send the microphone, listen on a
-data channel for `function_call` events, call `$server.callTool` for each and post the result
-back. The tools are the same `inspect`/`apply`/`navigate` the text agent uses, so the model sees
-the same form and sets the same fields. The first screenshot in this post is this page.
+The model on its own is a voice with no hands. What makes it useful is the piece in between:
+draiv connects the conversation to the live Vaadin UI the user is looking at. The model gets the
+same small set of tools the text agent has, to see the screen and set a field or press a button,
+on the user's own session, so what it does shows up as it does it. It never guesses at HTML or
+coordinates; it works with the components you wrote. The server opens the session, the API key
+stays there, and the audio goes between the browser and OpenAI directly. The first screenshot in
+this post is this page, the marked fields set by the model's tool calls.
 
 And it feels different. You say "Cityline, lobby doors won't lock, today", the fields fill while
 the model says "Done, priority?", you say "high", and it is. For a hands-busy user the
@@ -319,7 +307,7 @@ flowchart LR
 
 | | OS dictation & voice control | Web Speech API | Realtime conversation |
 |---|---|---|---|
-| Code in your app | None (good labels) | A component or a few lines of Java | ~120 lines of browser code plus two server callbacks |
+| Code in your app | None (good labels) | A component or a few lines of Java | A draiv component, and the tools it already has |
 | Where the audio goes | The device (mostly) | The device, when asked (Chrome, Edge, Firefox) or when it can (Safari); else the vendor's cloud, or your own transcriber | OpenAI |
 | Works offline | Yes | On-device mode only | No |
 | Browsers | All | Chrome, Edge, Safari, Firefox 160+ | Any with WebRTC |

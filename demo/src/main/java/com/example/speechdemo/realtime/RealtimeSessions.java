@@ -112,7 +112,7 @@ public class RealtimeSessions {
         vad.put("silence_duration_ms", 700);
         ObjectNode transcription = input.putObject("transcription");
         transcription.put("model", "gpt-4o-mini-transcribe");
-        transcription.put("language", "fi");   // TEMPORARY: trying Finnish; the demo is in English
+        transcription.put("language", "en");   // the demo is in English; a hint, not a lock
         audio.putObject("output").put("voice", voice);
 
         ArrayNode functions = session.putArray("tools");

@@ -11,3 +11,7 @@ types.d.ts
 vite.config.ts
 vite.generated.ts
 *.log
+
+# IDE configuration: each developer's own
+.idea/
+*.iml

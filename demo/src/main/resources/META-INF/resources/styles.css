@@ -1,8 +1,0 @@
-/* Aura defaults, with the colors of the "Sunset Glass" preset
-   (https://vaadin.github.io/web-components/aura.html) */
-html {
-  --aura-accent-color-dark: #615FFF;
-  --aura-accent-color-light: #4F39F6;
-  --aura-background-color-dark: #0C0B2F;
-  --aura-background-color-light: #D0DAFF;
-}

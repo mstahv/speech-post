@@ -1,7 +1,7 @@
 # Talking to your Vaadin app: three ways to add speech, and which one wins
 
 <!-- Compact cut of post.md, 2026-11-13. Author: Matti Tahvonen. Target: vaadin.com/blog. Same
-     structure, screenshots and diagrams; about a quarter less prose. Code is from demo/. Lines
+     structure, screenshots and diagrams; about a quarter less prose. Code is from web-speech-demo/. Lines
      marked "verify" carry a claim to check before publishing. -->
 
 For a long time, talking to software was something you did on a phone, in a car, or because you

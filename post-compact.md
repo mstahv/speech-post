@@ -303,67 +303,53 @@ flowchart LR
     browser -- ⑤ function result --> model
 ```
 
-## Side by side
+## Side by side, and where I think this goes
 
 | | OS dictation & voice control | Web Speech API | Realtime conversation |
 |---|---|---|---|
-| Code in your app | None (good labels) | A component or a few lines of Java | A draiv component, and the tools it already has |
-| Where the audio goes | The device (mostly) | The device, when asked (Chrome, Edge, Firefox) or when it can (Safari); else the vendor's cloud, or your own transcriber | OpenAI |
-| Works offline | Yes | On-device mode only | No |
-| Browsers | All | Chrome, Edge, Safari, Firefox 160+ | Any with WebRTC |
-| Understands intent | No | Only with an agent behind it | Yes, natively |
-| Can ask back | No | No (one request at a time) | Yes |
-| Speaks back | Screen reader only | Yes, with the OS voices | Yes, with the model's voice |
-| What the user can check | The typed text | The text before or after it runs | A transcript, after the fact |
-| Cost per use | Nothing | Nothing (or a transcription call) | Tens of cents a minute |
-| Lock-in | None | A W3C API | One vendor's protocol |
+| Flexibility | ★☆☆ | ★★☆ | ★★★ |
+| Ease for the developer | ★★★ | ★★☆ | ★☆☆ |
+| Low running cost | ★★★ | ★★★ | ★☆☆ |
+| Privacy | ★★☆ | ★★☆ | ★☆☆ |
+| Vendor independence | ★★★ | ★★★ | ★☆☆ |
+| Accents and context | ★★☆ | ★★☆ | ★★★ |
 
-## Where I think this goes
+*More stars is better. Both of the first two keep the audio on the device only some of the time,
+but only the Web Speech API lets the application require it. Its flexibility depends on an agent
+behind it.* <!-- verify: Windows Win+H voice typing uses online recognition; macOS dictation
+on-device only for some languages -->
 
-My bet, for the applications Vaadin is used for, is on the middle row, and on the on-device
-column of it.
+My bet, for the applications Vaadin is used for, is the middle column, with recognition on the
+device. Realtime is the most impressive thing in this post: where the per-minute price and the
+audio leaving the building are no objection, it is already the smoothest way to operate an
+application, and it worked even in Finnish, a language of some five and a half million speakers.
+But most of what a business application needs from voice is not conversation. It is a sentence,
+understood, acted on and shown.
 
-The realtime models are the most impressive thing in this post, and to be fair to them: if the
-token price doesn't matter and nothing stops the audio from going to a remote service, this is a
-remarkably smooth way to operate an application already today. I tried the demo in Finnish for
-the fun of it, a language of some five and a half million speakers in a world of eight billion,
-and it just worked. But most of what a business application needs from voice is
-not conversation, and for many of them one of those constraints does bind. It is a sentence, understood, acted on, and shown. Recognition on the device is
-already fast enough for that, costs nothing per request, and leaves the audio where privacy
-officers want it. Put a capable text agent behind it and you get nearly everything the realtime
-model gives you, with text in the middle that you can log, show, edit and test. The one thing you
-lose, the model asking back, is worth a lot less in a UI that already shows what happened and lets
-you fix it with a click. The browsers are moving the same way: on-device recognition in Chrome,
-now in Firefox, and offline recognition and contextual biasing in the specification work.
-<!-- verify: WebAudio/web-speech-api PRs 157/159 -->
+On-device recognition is fast enough for that, costs nothing per request and keeps the audio
+where privacy officers want it. Put a text agent behind it and you get most of what realtime
+gives, with text in the middle that you can log, show, edit and test. What you lose, the model
+asking back, matters less in a UI that already shows what happened. And the browsers are moving
+this way: on-device recognition in Chrome and now Firefox, offline recognition and contextual
+biasing in the specification work. <!-- verify: WebAudio/web-speech-api PRs 157/159 -->
 
-Language is the honest exception, and I say this as a Finn speaking English to these things. A
-browser recognizer hears my accent and hands on a guess; a language model behind it is correcting
-a transcript it never heard. The realtime model hears the audio itself, gets the sentence right
-far more often, and asks when it didn't. It is also broad: OpenAI lists 57 languages in which
-gpt-realtime meets its quality bar, Finnish included, against the handful the browsers recognize
-on the device today. <!-- source: Azure Voice Live language support page, 2026-09; see notes.md -->
-The browsers' lists grow with every release, though, and the policy is per field, so offer the
-languages your users actually speak, on the device where the pack exists, and let the rest fall
-back.
+A few tips for a Vaadin application in 2026:
 
-So, for a new Vaadin application in 2026:
-
-1. **Make it accessible.** Labels on everything. The operating system's voice control is then
-   yours for free, and so is much of what an agent needs to operate the UI.
-2. **Add dictation where sentences are typed.** A `DictationButton` on the long text fields,
-   `PREFER_ON_DEVICE`, or `ON_DEVICE_ONLY` where the audio must not leave the building. An
-   afternoon's work.
-3. **Put an agent behind the sentence** where the sentence is a request, not content. That is
-   where draiv is heading.
-4. **Reach for realtime** for the hands-busy, eyes-busy, headset-wearing cases, and wherever the
-   per-minute price and the audio leaving the building are not objections; then it is the
-   smoothest thing you can ship today.
+1. **Make it accessible.** Labels on everything give you the operating system's voice control
+   for free, and much of what an agent needs to operate the UI.
+2. **Try dictation with the Web Speech API.** More of it is coming to applications, and this is
+   an easy and safe way to start: a `DictationButton` goes on top of an existing UI, with
+   `PREFER_ON_DEVICE`, or `ON_DEVICE_ONLY` where the audio must not leave the building.
+3. **Put an agent behind the sentence** when it is a request rather than content. A language
+   model that works out what the user means can improve the experience a lot, and draiv is built
+   to let it operate your Vaadin UI.
+4. **Reach for realtime** in the hands-busy, eyes-busy, headset cases, wherever its price and
+   the audio leaving the building are acceptable.
 
 ## Try it
 
-The demo application behind the screenshots is at <!-- link once deployed -->, with the source
-<!-- link -->. It needs an OpenAI key for the two agent parts; dictation and read-aloud work
+The demo application behind the screenshots is at
+[speech.parttio.org](https://speech.parttio.org), with the source <!-- link -->. It needs an OpenAI key for the two agent parts; dictation and read-aloud work
 without one. The WebSpeech add-on 3.0 is in the Directory <!-- verify at publish: link -->.
 draiv is not public yet; the demo pulls its experimental snapshot jars from Vaadin's pre-release
 repository, so the source runs as is. If the agent parts caught your interest, the

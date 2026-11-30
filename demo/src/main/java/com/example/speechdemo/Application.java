@@ -15,7 +15,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 @Push
 @StyleSheet(Aura.STYLESHEET)
-@StyleSheet("styles.css") // the Aura "Sunset Glass" preset
+@StyleSheet("styles.css") // Aura accent and background colors
 public class Application implements AppShellConfigurator {
 
     public static void main(String[] args) {

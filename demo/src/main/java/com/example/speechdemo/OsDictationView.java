@@ -43,5 +43,6 @@ public class OsDictationView extends VerticalLayout {
         add(new Paragraph("What the application has to get right: visible labels on fields and "
                 + "buttons (voice control clicks by name), a sensible tab order, and no custom "
                 + "widgets that swallow keyboard input. Vaadin's components do this out of the box."));
+        add(new PageFooter(OsDictationView.class));
     }
 }

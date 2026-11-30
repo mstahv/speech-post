@@ -6,6 +6,7 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.automation.indication.ChangeIndication.IndicationStyle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
@@ -19,7 +20,6 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.springframework.beans.factory.ObjectProvider;
 import org.vaadin.webspeech.RecognitionEngine;
 import org.vaadin.webspeech.SpeechRecognition;
@@ -41,7 +41,7 @@ import java.util.List;
 public class WebSpeechView extends VerticalLayout {
 
     private final WorkOrderForm form = new WorkOrderForm();
-    private final Span status = new Span();
+    private final Hint status = new Hint();
 
     /** Push-to-talk in the address field: the spoken address replaces the value. */
     private final DictationButton dictateSite = new DictationButton(form.getSite()) {{
@@ -92,7 +92,6 @@ public class WebSpeechView extends VerticalLayout {
 
         Button openSettings = new Button("Settings", VaadinIcon.COG.create(), e -> settings.open());
         openSettings.addThemeVariants(ButtonVariant.TERTIARY);
-        status.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
         add(new HorizontalLayout(commands, readAloud, openSettings, status) {{
             setWrap(true);
             setAlignItems(FlexComponent.Alignment.CENTER);
@@ -113,11 +112,19 @@ public class WebSpeechView extends VerticalLayout {
             button.getRecognition().addEndListener(t -> status.setText(""));
         }
 
-        add(new H3("4. …and let an agent act on the words"));
-        add(new Paragraph("The same recognition, but the sentence goes to an AI agent that fills "
-                + "in the form through draiv's inspect/apply tools, so the wording is free. Say or "
-                + "type a whole job: \"Borealis Dairy, cooling unit tripping, urgent, book it for "
-                + "Friday\", or \"the Duo bakery oven again, same as last week, Monday is fine\"."));
+        add(new H3("Say it in your own words: an AI agent interprets the text"));
+        add(new Paragraph("Speech recognition only turns speech into text; what the text means is "
+                + "up to the application. The voice commands above are parsed by plain code, so "
+                + "they work only when said the way the code expects. Here the same recognized "
+                + "text goes to an LLM agent instead, which works out what you meant and fills in "
+                + "the form. No fixed wording, and no parser to write."));
+        add(new Paragraph(new Span("The agent operates the form through "),
+                new Anchor(DemoLinks.DRAIV, "draiv"),
+                new Span(", our experiment in letting AI agents drive Vaadin applications through "
+                        + "their server-side components, which makes this a few lines of code. Say "
+                        + "or type a whole job: \"Borealis Dairy, cooling unit tripping, urgent, book "
+                        + "it for Friday\", or \"the Duo bakery oven again, same as last week, "
+                        + "Monday is fine\".")));
         UiAssistant agent = assistant.getIfAvailable();
         if (agent != null) {
             goalBar = new SpokenGoalBar(agent);
@@ -125,11 +132,13 @@ public class WebSpeechView extends VerticalLayout {
             goalBar.setEnabled(agent.isEnabled());
             add(goalBar);
             if (!agent.isEnabled()) {
-                add(disabledNote(agent.disabledReason()));
+                add(new Hint(agent.disabledReason()));
             }
         } else {
-            add(disabledNote("AI is off: no AI provider is configured. Set OPENAI_API_KEY and restart."));
+            add(new Hint("The agent is not available on this server: it has no OpenAI API key "
+                    + "(OPENAI_API_KEY)."));
         }
+        add(new PageFooter(WebSpeechView.class));
     }
 
     @Override
@@ -153,12 +162,6 @@ public class WebSpeechView extends VerticalLayout {
         commands.setEngine(engine);
     }
 
-    private static Span disabledNote(String reason) {
-        Span note = new Span(reason);
-        note.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
-        return note;
-    }
-
     /** What to try, in the order the page is built. */
     static class TryList extends Div {
         TryList() {
@@ -178,18 +181,19 @@ public class WebSpeechView extends VerticalLayout {
                     item("Say a whole job into the agent's field at the bottom, in your own words.",
                             "The sentence becomes a goal for an AI agent that fills in the form; "
                                     + "no fixed wording needed."));
-            list.addClassNames(LumoUtility.Margin.NONE, LumoUtility.Padding.Left.LARGE);
+            list.getStyle().setMargin("0").setPaddingLeft("1.5em");
             add(list);
-            addClassNames(LumoUtility.Background.CONTRAST_5, LumoUtility.BorderRadius.MEDIUM,
-                    LumoUtility.Padding.MEDIUM);
+            getStyle().setBackground("var(--vaadin-background-container, rgba(128, 128, 128, 0.08))")
+                    .setBorderRadius("var(--vaadin-radius-m, 8px)")
+                    .setPadding("var(--vaadin-gap-m, 1rem)");
             setWidthFull();
         }
 
         private static ListItem item(String action, String why) {
             Span what = new Span(action);
-            what.addClassNames(LumoUtility.FontWeight.SEMIBOLD);
+            what.getStyle().setFontWeight(600);
             Span explain = new Span(" " + why);
-            explain.addClassNames(LumoUtility.TextColor.SECONDARY);
+            explain.getStyle().setColor("var(--vaadin-text-color-secondary)");
             return new ListItem(what, explain);
         }
     }

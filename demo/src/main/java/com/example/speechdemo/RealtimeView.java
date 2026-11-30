@@ -17,7 +17,6 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.theme.lumo.LumoUtility;
 
 /**
  * Speech to speech: a conversation with OpenAI's realtime model, which operates the work order
@@ -41,7 +40,7 @@ public class RealtimeView extends VerticalLayout {
             """;
 
     private final WorkOrderForm form = new WorkOrderForm();
-    private final Span status = new Span();
+    private final Hint status = new Hint();
     private final Div transcript = new Div();
     private final RealtimeVoiceButton talk;
 
@@ -52,24 +51,24 @@ public class RealtimeView extends VerticalLayout {
                 + "\"Cityline Properties, the lobby doors won't lock, needs doing today\". "
                 + "The model asks back when something is missing, answers by voice, and "
                 + "operates the form through the inspect/apply tools of ");
-        intro.add(new Anchor("https://vaadin.com/blog/driving-vaadin-apps-with-macros-automation-and-ai",
-                "draiv"), new Span(", our experiment in letting agents drive Vaadin apps through "
+        intro.add(new Anchor(DemoLinks.DRAIV, "draiv"), new Span(", our experiment in letting agents drive Vaadin apps through "
                 + "their server-side component tree, the same tools a typed request uses. "
                 + "The model is told to speak English."));
         add(intro);
+        add(new Hint("While the conversation is on, your voice goes to OpenAI. It ends when you "
+                + "hang up, leave the page, or after a minute of silence."));
 
         talk = new RealtimeVoiceButton(sessions, INSTRUCTIONS, this::onState, this::heard);
         talk.setEnabled(sessions.isEnabled());
         if (!sessions.isEnabled()) {
-            status.setText("Set OPENAI_API_KEY to enable the voice conversation.");
+            status.setText("Not available on this server: it has no OpenAI API key (OPENAI_API_KEY).");
         }
-        status.addClassNames(LumoUtility.TextColor.SECONDARY);
-        transcript.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
+        transcript.getStyle().setColor("var(--vaadin-text-color-secondary)").setFontSize("0.875em");
 
         add(new HorizontalLayout(talk, status) {{
             setAlignItems(FlexComponent.Alignment.CENTER);
         }});
-        add(form, transcript);
+        add(form, transcript, new PageFooter(RealtimeView.class));
     }
 
     private void onState(RealtimeVoiceButton.State state, String message) {

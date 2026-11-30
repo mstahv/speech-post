@@ -9,7 +9,6 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.webspeech.RecognitionEngine;
 import org.vaadin.webspeech.RecognitionOptions;
 import org.vaadin.webspeech.SpeechRecognition;
@@ -63,8 +62,7 @@ public class VoiceCommandBar extends HorizontalLayout {
         hold.setTooltipText("Hold and say e.g. \"priority urgent and customer Borealis\", "
                 + "\"book it for Friday\", \"mark done\", \"save\". F8 holds it from anywhere; "
                 + "in a field, the words go into that field.");
-        Span hint = new Span("or hold F8 anywhere");
-        hint.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
+        Hint hint = new Hint("or hold F8 anywhere");
         setAlignItems(FlexComponent.Alignment.CENTER);
         setWrap(true);
         add(hold, hint);

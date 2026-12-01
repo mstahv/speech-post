@@ -307,7 +307,8 @@ flowchart LR
 
 | | OS dictation & voice control | Web Speech API | Realtime conversation |
 |---|---|---|---|
-| Flexibility | ★☆☆ | ★★☆ | ★★★ |
+| Flexibility | ★☆☆ | ★★★ | ★★☆ |
+| Ease for the user | ★☆☆ | ★★☆ | ★★★ |
 | Ease for the developer | ★★★ | ★★☆ | ★☆☆ |
 | Low running cost | ★★★ | ★★★ | ★☆☆ |
 | Privacy | ★★☆ | ★★☆ | ★☆☆ |
@@ -315,8 +316,8 @@ flowchart LR
 | Accents and context | ★★☆ | ★★☆ | ★★★ |
 
 *More stars is better. Both of the first two keep the audio on the device only some of the time,
-but only the Web Speech API lets the application require it. Its flexibility depends on an agent
-behind it.* <!-- verify: Windows Win+H voice typing uses online recognition; macOS dictation
+but only the Web Speech API lets the application require it. Acting on what the user means takes
+an agent behind it.* <!-- verify: Windows Win+H voice typing uses online recognition; macOS dictation
 on-device only for some languages -->
 
 My bet, for the applications Vaadin is used for, is the middle column, with recognition on the

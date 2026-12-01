@@ -54,8 +54,8 @@ accessible names and keyboard handling, and
 that bar is already voice-controllable, and, as it happens, a lot easier for an AI agent to
 operate.
 
-![The work order form with no speech code at all: labelled fields and a button that says what it does, which is all the operating system's voice control needs.](screenshots/os-dictation.png)
-*No speech code. Labels are the whole integration.* <!-- replace with a macOS Voice Control
+![The work order form with no speech code at all, with macOS dictation listening in the Problem description field: the blue microphone at the cursor is the operating system's, not the application's.](screenshots/os-dictation.png)
+*No speech code. Labels are the whole integration. The blue microphone at the cursor is macOS dictation, listening on behalf of whatever field has the focus; the application only sees the typed text.* <!-- replace with a macOS Voice Control
 "Show numbers" capture over this form, taken on a Mac -->
 
 What the operating system can't do is *understand*. It types the words and clicks the names; it
